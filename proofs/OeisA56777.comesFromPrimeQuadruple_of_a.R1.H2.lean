@@ -1,5 +1,4 @@
 import OMAReductions.R_OeisA56777_comesFromPrimeQuadruple_of_a_R1
-import Mathlib.Tactic
 
 /-!
 # A056777 converse: the case where `n` has at least three odd primes of odd exponent
