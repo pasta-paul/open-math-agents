@@ -117,6 +117,153 @@ theorem two_pow_dvd_totient_of_odd_primes {n : ℕ} (hn : n ≠ 0) (j : ℕ)
   refine dvd_mul_of_dvd_left ?_ _
   exact dvd_trans (Nat.pow_dvd_pow 2 hj) h2dvd
 
+
+/-- The divisor sum is at least `n + n / q` when the prime `q` divides `n`. -/
+theorem sigma_ge_add_div {n q : ℕ} (hn : n ≠ 0) (hq : q.Prime) (hdvd : q ∣ n) :
+    n + n / q ≤ σ 1 n := by
+  rw [sigma_one_apply]
+  have h1 : n ∈ Nat.divisors n := Nat.mem_divisors.mpr ⟨dvd_rfl, hn⟩
+  have hpos : 0 < n / q := Nat.div_pos hdvd hq.pos
+  have h2 : n / q ∈ Nat.divisors n := Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd hdvd, hn⟩
+  have hne : n ≠ n / q := by
+    intro hcon
+    have h1' : n * q = n := by
+      have := Nat.div_mul_cancel hdvd
+      nlinarith
+    have hn1 : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr hn
+    have hq1 : 2 ≤ q := hq.two_le
+    nlinarith
+  have hsub : ({n, n / q} : Finset ℕ) ⊆ Nat.divisors n := by
+    intro d hd
+    rcases Finset.mem_insert.mp hd with rfl | hd2
+    · exact h1
+    · rw [Finset.mem_singleton.mp hd2]; exact h2
+  calc n + n / q = ∑ d ∈ ({n, n / q} : Finset ℕ), d := by
+        simp [hne]
+    _ ≤ _ := Finset.sum_le_sum_of_subset hsub
+
+/-- The geometric sum times `(p - 1)` equals `p ^ (k + 1) - 1`. -/
+theorem geom_sum_mul_sub_one {p k : ℕ} (hp1 : 1 < p) :
+    (∑ i ∈ Finset.range (k + 1), p ^ i) * (p - 1) = p ^ (k + 1) - 1 := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hsum : ∑ i ∈ Finset.range (k + 2), p ^ i
+        = (∑ i ∈ range (k + 1), p ^ i) + p ^ (k + 1) := by
+      rw [Finset.sum_range_succ]
+    have hpow : p ^ (k + 2) = p ^ (k + 1) * p := Nat.pow_succ p (k + 1)
+    have hpk1 : 1 ≤ p ^ (k + 1) := Nat.one_le_pow _ _ (by omega : 0 < p)
+    have hpm : p ^ (k + 1) * (p - 1) = p ^ (k + 1) * p - p ^ (k + 1) := by
+      rw [Nat.mul_sub, Nat.mul_one]
+    have hXY : p ^ (k + 1) ≤ p ^ (k + 1) * p := by
+      calc p ^ (k + 1) = p ^ (k + 1) * 1 := (Nat.mul_one _).symm
+        _ ≤ p ^ (k + 1) * p := Nat.mul_le_mul_left _ hp1.le
+    have hgoal : p ^ (k + 2) - 1 = (p ^ (k + 1) - 1) + p ^ (k + 1) * (p - 1) := by
+      rw [hpow, hpm]
+      omega
+    rw [hsum, hpow, hgoal, ih]
+
+/-- For `p ≥ 5` and `k ≥ 3`, the divisor sum of `p ^ k` is at most `625 (p ^ k - 12) / 452`. -/
+theorem sigma_prime_pow_upper {p k : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hk3 : 3 ≤ k) :
+    σ 1 (p ^ k) * 452 ≤ (p ^ k - 12) * 625 := by
+  have hsum := sigma_one_apply_prime_pow (i := k) hp
+  have hgeo := geom_sum_mul_sub_one (p := p) (k := k) hp.one_lt
+  have hprod : σ 1 (p ^ k) * (p - 1) = p ^ (k + 1) - 1 := by
+    rw [hsum]; exact hgeo
+  have hp1 : 1 ≤ p - 1 := by omega
+  have hpk : 125 ≤ p ^ k := by
+    have h1 : 5 ^ k ≤ p ^ k := Nat.pow_le_pow_left hp5 k
+    have h2 : 125 ≤ 5 ^ k := Nat.pow_le_pow_right (show (0:ℕ) < 5 by norm_num) hk3
+    exact h2.trans h1
+  have hkey : 0 ≤ p ^ k * (173 * p - 625) - 7500 * p + 7500 := by
+    have ha : 240 ≤ 173 * p - 625 := by omega
+    have hb : 125 * (173 * p - 625) ≤ p ^ k * (173 * p - 625) := Nat.mul_le_mul_right _ hpk
+    have hc : 125 * (173 * p - 625) = 21625 * p - 78125 := by
+      rw [Nat.mul_sub]; omega
+    have hd : 0 ≤ 14125 * p - 70625 := by omega
+    linarith
+  have hF1 : 125 * (173 * p - 625) ≤ p ^ k * (173 * p - 625) :=
+    Nat.mul_le_mul_right (173 * p - 625) hpk
+  have hF2 : 125 * (173 * p - 625) = 21625 * p - 78125 := by
+    rw [Nat.mul_sub]; omega
+  have hF3 : 7500 * p - 7500 ≤ 21625 * p - 78125 := by omega
+  have hcomb : 7500 * p - 7500 ≤ p ^ k * (173 * p - 625) := by linarith
+  have hexpandN : p ^ k * (173 * p - 625) = 173 * (p ^ k * p) - 625 * p ^ k := by
+    rw [Nat.mul_sub]; ring
+  have hcomb' : 0 ≤ 173 * (p ^ k * p) - 625 * p ^ k - 7500 * p + 7500 := by
+    rw [← hexpandN]
+    omega
+  have h2 : 452 * (p ^ (k + 1) - 1) < (p ^ k - 12) * 625 * (p - 1) := by
+    have hexp : p ^ (k + 1) = p ^ k * p := by rw [Nat.pow_succ, Nat.mul_comm]
+    have e1 : (p ^ k - 12) * 625 * (p - 1)
+        = 625 * (p ^ k * p) - 625 * p ^ k - 7500 * p + 7500 := by
+      have hA : (p ^ k - 12) * 625 = 625 * p ^ k - 7500 := by
+        rw [Nat.sub_mul, Nat.mul_comm (p ^ k) 625, Nat.mul_comm 12 625]
+      have hB : 7500 * (p - 1) = 7500 * p - 7500 := by
+        rw [Nat.mul_sub]
+      have hC : (p ^ k - 12) * 625 * (p - 1) = (625 * p ^ k - 7500) * (p - 1) := by rw [hA]
+      have hD : (625 * p ^ k - 7500) * (p - 1) = 625 * p ^ k * (p - 1) - 7500 * (p - 1) := by
+        rw [Nat.sub_mul]
+      have hE : 625 * p ^ k * (p - 1) = 625 * (p ^ k * p) - 625 * p ^ k := by
+        rw [Nat.mul_sub, Nat.mul_assoc, Nat.mul_one]
+      rw [hC, hD, hE, hB]
+      omega
+    rw [hexp, e1]
+    set X : ℕ := p ^ k * p with hXdef
+    omega
+  -- cancel (p - 1) ≥ 1
+  have h3 : σ 1 (p ^ k) * 452 * (p - 1) < (p ^ k - 12) * 625 * (p - 1) := by
+    have hre : σ 1 (p ^ k) * 452 * (p - 1) = 452 * (σ 1 (p ^ k) * (p - 1)) := by ring
+    rw [hre, hprod]
+    exact h2
+  exact Nat.le_of_mul_le_mul_right (le_of_lt h3) hp1
+
+/-- If the prime `q` divides `n` then `φ n ≤ n / q * (q - 1)`. -/
+theorem totient_le_sub_div {n q : ℕ} (hn : n ≠ 0) (hq : q.Prime) (hdvd : q ∣ n) :
+    φ n ≤ n / q * (q - 1) := by
+  have ha1 : 1 ≤ n.factorization q := by
+    have h0 : 0 < n.factorization q := hq.factorization_pos_of_dvd hn hdvd
+    omega
+  have hdvd1 : q ^ n.factorization q ∣ n := (hq.pow_dvd_iff_le_factorization hn).mpr (le_refl _)
+  have hnm : q ^ n.factorization q * (n / q ^ n.factorization q) = n :=
+    Nat.mul_div_cancel' hdvd1
+  have hnotdvd : ¬ q ∣ n / q ^ n.factorization q := by
+    intro hcon
+    have h1 : q ^ (n.factorization q + 1) ∣ n := by
+      have h2 : q ^ (n.factorization q + 1) ∣ q ^ n.factorization q * (n / q ^ n.factorization q) := by
+        rw [Nat.pow_succ]
+        exact Nat.mul_dvd_mul_left (q ^ n.factorization q) hcon
+      rwa [hnm] at h2
+    have h3 : n.factorization q + 1 ≤ n.factorization q :=
+      (hq.pow_dvd_iff_le_factorization hn).mp h1
+    omega
+  have hposm : 0 < n / q ^ n.factorization q :=
+    Nat.div_pos (le_of_dvd (Nat.pos_of_ne_zero hn) hdvd1)
+      (Nat.lt_of_lt_of_le Nat.zero_lt_one (Nat.one_le_pow _ _ hq.pos))
+  have hcop : (q ^ n.factorization q).Coprime (n / q ^ n.factorization q) :=
+    (Nat.coprime_pow_left_iff (show 0 < n.factorization q by omega) q _).mpr
+      (hq.coprime_iff_not_dvd.mpr hnotdvd)
+  have h1 : φ n = φ (q ^ n.factorization q) * φ (n / q ^ n.factorization q) := by
+    have h0 : n = q ^ n.factorization q * (n / q ^ n.factorization q) := hnm.symm
+    conv_lhs => rw [h0]
+    exact Nat.totient_mul hcop
+  have h2 : φ (q ^ n.factorization q) = q ^ (n.factorization q - 1) * (q - 1) := by
+    rw [Nat.totient_prime_pow hq (show 0 < n.factorization q by omega)]
+  have h3 : φ (n / q ^ n.factorization q) ≤ n / q ^ n.factorization q := Nat.totient_le _
+  have h4 : n / q = q ^ (n.factorization q - 1) * (n / q ^ n.factorization q) := by
+    have h7 : q ^ n.factorization q = q * q ^ (n.factorization q - 1) := by
+      conv_lhs => rw [← Nat.sub_add_cancel ha1]
+      rw [Nat.pow_succ']
+    have h5 : n = q * (q ^ (n.factorization q - 1) * (n / q ^ n.factorization q)) := by
+      conv_lhs => rw [hnm.symm]
+      rw [h7, Nat.mul_assoc]
+    rw [h5, Nat.mul_div_cancel_left _ hq.pos]
+  calc φ n = q ^ (n.factorization q - 1) * (q - 1) * φ (n / q ^ n.factorization q) := by
+        rw [h1, h2]; ring
+    _ ≤ q ^ (n.factorization q - 1) * (q - 1) * (n / q ^ n.factorization q) := by
+        exact Nat.mul_le_mul_left _ h3
+    _ = n / q * (q - 1) := by rw [h4]; ring
+
 theorem OMA.solution : OMA.R_OeisA56777_comesFromPrimeQuadruple_of_a_R1.H2 := by
   intro n ha hlen1 hlen2 hrepeat hodd1 hodd2lo hodd2hi
   obtain ⟨hnp, hn1, ht, hs⟩ := ha
@@ -168,6 +315,55 @@ theorem OMA.solution : OMA.R_OeisA56777_comesFromPrimeQuadruple_of_a_R1.H2 := by
     -- at most two distinct primes but at least three with multiplicity: the list
     -- must repeat, so n + 12 = p ^ k for some prime p and k ≥ 3
     have hset : (n + 12).primeFactors.card ≤ 2 := hle2
-    -- a single prime power p ^ k with k ≥ 3 has totient (p - 1) * p ^ (k - 1)
-    sorry
+    -- n + 12 ≥ 12 > 1 so it has a prime factor: card ≥ 1
+    have hcardpos : 0 < (n + 12).primeFactors.card := by
+      by_contra hcon
+      push_neg at hcon
+      have h12 : 1 < n + 12 := by omega
+      obtain ⟨r, hr, hdvd⟩ := Nat.exists_prime_and_dvd h12
+      have hmem : r ∈ (n + 12).primeFactors := Nat.mem_primeFactors.mpr ⟨hr, hdvd⟩
+      have : 0 < (n + 12).primeFactors.card := Finset.card_pos.mpr ⟨r, hmem⟩
+      omega
+    rcases Nat.lt_or_ge (n + 12).primeFactors.card 2 with hlt | heq2
+    · -- card = 1: n + 12 is a prime power p ^ k with k ≥ 3
+      have hcard1 : (n + 12).primeFactors.card = 1 := by omega
+      have hpp : Nat.IsPrimePow (n + 12) := by
+        rw [Nat.isPrimePow_iff_card_primeFactors_eq_one]
+        exact hcard1
+      obtain ⟨p, k, hp, hk0, hpe⟩ := (Nat.isPrimePow_nat_iff _).mp hpp
+      -- k ≥ 3: the primeFactorsList of p ^ k has length k
+      have hk3 : 3 ≤ k := by
+        have hlen : (n + 12).primeFactorsList.length = k := by
+          rw [hpe, hp.primeFactorsList_pow]
+          simp
+        omega
+      -- p ≥ 5: φ(n + 12) = (p - 1) * p ^ (k - 1) ≡ 4 mod 8 with p ^ (k - 1) odd
+      -- forces p - 1 ≡ 4 mod 8, so p ≡ 5 mod 8 and p ≥ 5
+      have hp5 : 5 ≤ p := by
+        have hphi : φ (n + 12) = p ^ (k - 1) * (p - 1) := by
+          rw [hpe, Nat.totient_prime_pow hp (by omega)]
+        rw [hphi] at h4t
+        have hpodd1 : Odd (p ^ (k - 1)) := by
+          apply Nat.odd_pow.mpr
+          exact ⟨hp.ne_zero, by omega⟩
+        obtain ⟨c, hc⟩ := hpodd1
+        -- (p - 1) * (2c + 1) ≡ 4 mod 8 with 2c + 1 odd forces p - 1 ≡ 4 mod 8
+        have hmod : (p - 1) * (2 * c + 1) % 8 = 4 := by
+          rw [h4t]; exact hc ▸ rfl
+        have h4dvd : 4 ∣ (p - 1) * (2 * c + 1) := by omega
+        have hcoprime4 : (4 : ℕ).Coprime (2 * c + 1) := by
+          refine Nat.coprime_of_dvd ?_
+          intro d hd
+          -- the divisors of 4 are 1, 2, 4; none of 2, 4 divides the odd 2c+1
+          interval_cases d
+          · simp
+          · omega
+          · omega
+        have hp4 : 4 ∣ (p - 1) := by
+          exact (Nat.Coprime.dvd_of_dvd_mul_right hcoprime4 h4dvd).symm ▸ by
+            sorry
+        sorry
+      sorry
+    · -- card = 2: n + 12 = p ^ a * q ^ b with a + b ≥ 3
+      sorry
   sorry
