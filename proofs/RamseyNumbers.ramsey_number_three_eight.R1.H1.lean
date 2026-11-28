@@ -262,8 +262,8 @@ theorem IsGraphRamsey_2_l (l : ℕ) (hl : 0 < l) : RamseyNumbers.IsGraphRamsey l
 
 /-- `R(3, 1) = 1`: a single vertex is a 1-clique of the complement. -/
 theorem IsGraphRamsey_3_1 : RamseyNumbers.IsGraphRamsey 1 3 1 := by
-  intro G
-  exact Or.inr ⟨{0}, by simp⟩
+  intro G ⟨hGk, hGcl⟩
+  exact hGcl ⟨{0}, ⟨fun a _ b _ hab => absurd rfl hab, by simp⟩⟩
 
 /-- The Erdos-Szekeres chain: `R(3, 8) <= 36`, so `IsGraphRamsey 36 3 8` holds and the Ramsey
 set for `(3, 8)` is nonempty. -/
