@@ -20,68 +20,89 @@ The nonemptiness of the Ramsey set comes from the Erdos-Szekeres recursion, whic
 `R(3,8) <= 36`, so `IsGraphRamsey 36 3 8` holds.
 -/
 
-/-- The neighbourhood list of each vertex of the witness graph, as a function of the vertex. -/
-def N (i : Fin 27) : Finset (Fin 27) :=
-  match i.val with
-  | 0 => {4, 10, 13, 14, 19, 22, 26}
-  | 1 => {2, 4, 7, 10, 12, 16, 17}
-  | 2 => {1, 6, 13, 14, 15, 19, 22}
-  | 3 => {5, 7, 10, 12, 15, 20, 23}
-  | 4 => {0, 1, 5, 8, 11, 15, 21}
-  | 5 => {3, 4, 6, 14, 17, 18, 22}
-  | 6 => {2, 5, 8, 10, 12, 20, 26}
-  | 7 => {1, 3, 8, 11, 18, 25, 26}
-  | 8 => {4, 6, 7, 16, 22, 23}
-  | 9 => {11, 12, 14, 15, 17, 22, 26}
-  | 10 => {0, 1, 3, 6, 11, 18, 25}
-  | 11 => {4, 7, 9, 10, 13, 19, 24}
-  | 12 => {1, 3, 6, 9, 13, 19, 25}
-  | 13 => {0, 2, 11, 12, 16, 17, 21}
-  | 14 => {0, 2, 5, 9, 16, 21, 25}
-  | 15 => {2, 3, 4, 9, 16, 18, 25}
-  | 16 => {1, 8, 13, 14, 15, 20, 24}
-  | 17 => {1, 5, 9, 13, 20, 23, 25}
-  | 18 => {5, 7, 10, 15, 19, 21, 24}
-  | 19 => {0, 2, 11, 12, 18, 20, 23}
-  | 20 => {3, 6, 16, 17, 19, 21, 22}
-  | 21 => {4, 13, 14, 18, 20, 23, 26}
-  | 22 => {0, 2, 5, 8, 9, 20, 24}
-  | 23 => {3, 8, 17, 19, 21, 24}
-  | 24 => {11, 16, 18, 22, 23, 25, 26}
-  | 25 => {7, 10, 12, 14, 15, 17, 24}
-  | 26 => {0, 6, 7, 9, 21, 24}
-  | _ => ∅
+/-- The edge table of the witness graph, as a Boolean function of the vertex pair. -/
+def edge (i j : ℕ) : Bool :=
+  match i with
+  | 0 => j == 4 || j == 10 || j == 13 || j == 14 || j == 19 || j == 22 || j == 26
+  | 1 => j == 2 || j == 4 || j == 7 || j == 10 || j == 12 || j == 16 || j == 17
+  | 2 => j == 1 || j == 6 || j == 13 || j == 14 || j == 15 || j == 19 || j == 22
+  | 3 => j == 5 || j == 7 || j == 10 || j == 12 || j == 15 || j == 20 || j == 23
+  | 4 => j == 0 || j == 1 || j == 5 || j == 8 || j == 11 || j == 15 || j == 21
+  | 5 => j == 3 || j == 4 || j == 6 || j == 14 || j == 17 || j == 18 || j == 22
+  | 6 => j == 2 || j == 5 || j == 8 || j == 10 || j == 12 || j == 20 || j == 26
+  | 7 => j == 1 || j == 3 || j == 8 || j == 11 || j == 18 || j == 25 || j == 26
+  | 8 => j == 4 || j == 6 || j == 7 || j == 16 || j == 22 || j == 23
+  | 9 => j == 11 || j == 12 || j == 14 || j == 15 || j == 17 || j == 22 || j == 26
+  | 10 => j == 0 || j == 1 || j == 3 || j == 6 || j == 11 || j == 18 || j == 25
+  | 11 => j == 4 || j == 7 || j == 9 || j == 10 || j == 13 || j == 19 || j == 24
+  | 12 => j == 1 || j == 3 || j == 6 || j == 9 || j == 13 || j == 19 || j == 25
+  | 13 => j == 0 || j == 2 || j == 11 || j == 12 || j == 16 || j == 17 || j == 21
+  | 14 => j == 0 || j == 2 || j == 5 || j == 9 || j == 16 || j == 21 || j == 25
+  | 15 => j == 2 || j == 3 || j == 4 || j == 9 || j == 16 || j == 18 || j == 25
+  | 16 => j == 1 || j == 8 || j == 13 || j == 14 || j == 15 || j == 20 || j == 24
+  | 17 => j == 1 || j == 5 || j == 9 || j == 13 || j == 20 || j == 23 || j == 25
+  | 18 => j == 5 || j == 7 || j == 10 || j == 15 || j == 19 || j == 21 || j == 24
+  | 19 => j == 0 || j == 2 || j == 11 || j == 12 || j == 18 || j == 20 || j == 23
+  | 20 => j == 3 || j == 6 || j == 16 || j == 17 || j == 19 || j == 21 || j == 22
+  | 21 => j == 4 || j == 13 || j == 14 || j == 18 || j == 20 || j == 23 || j == 26
+  | 22 => j == 0 || j == 2 || j == 5 || j == 8 || j == 9 || j == 20 || j == 24
+  | 23 => j == 3 || j == 8 || j == 17 || j == 19 || j == 21 || j == 24
+  | 24 => j == 11 || j == 16 || j == 18 || j == 22 || j == 23 || j == 25 || j == 26
+  | 25 => j == 7 || j == 10 || j == 12 || j == 14 || j == 15 || j == 17 || j == 24
+  | 26 => j == 0 || j == 6 || j == 7 || j == 9 || j == 21 || j == 24
+  | _ => false
 
-theorem N_symm : ∀ i j : Fin 27, i ≠ j → (j ∈ N i ↔ i ∈ N j) := by decide
+/-- The witness graph: the Boolean edge table, normalised by `min`/`max` so that symmetry is
+definitional (the accepted R(3,7) pattern). -/
+def W : SimpleGraph (Fin 27) :=
+  { Adj := fun u v => u ≠ v ∧ edge (min u.val v.val) (max u.val v.val)
+    symm := ⟨fun {u v} h => ⟨h.1.symm, by
+      simpa only [min_comm v.val u.val, max_comm v.val u.val] using h.2⟩⟩
+    loopless := ⟨fun u h => h.1 rfl⟩ }
 
-/-- The witness graph: `Adj i j` iff `i ≠ j` and `j` is in the neighbourhood list of `i`. -/
-def W : SimpleGraph (Fin 27) where
-  Adj i j := i ≠ j ∧ j ∈ N i
-  symm := ⟨fun i j h => ⟨Ne.symm h.1, (N_symm i j h.1).mp h.2⟩⟩
-  loopless := ⟨fun i h => h.1 rfl⟩
+instance W_dec : DecidableRel W.Adj := fun u v =>
+  inferInstanceAs (Decidable (u ≠ v ∧ edge (min u.val v.val) (max u.val v.val)))
 
-instance W_dec : DecidableRel W.Adj := fun i j => by
-  unfold W W.Adj
-  exact inferInstance
+/-- The pruned clique search of the accepted R(3,7) reduction. -/
+def search (G : SimpleGraph (Fin 27)) [DecidableRel G.Adj] (k : ℕ) : List (Fin 27) → Bool :=
+  Nat.rec (motive := fun _ => List (Fin 27) → Bool) (fun _ => true)
+    (fun _ rec vs => vs.any fun v => rec (vs.filter fun w => decide (v < w ∧ G.Adj v w))) k
 
-/-- The raw triangle-freeness, by `decide` over all 2925 triples. -/
-theorem W_raw_trianglefree : ∀ i j k : Fin 27, ¬ (W.Adj i j ∧ W.Adj j k ∧ W.Adj i k) := by
-  decide
 
-/-- The raw absence of an independent 8-set, by `decide` over all 8-element subsets. -/
-theorem W_raw_no_indep8 : ∀ s : Finset (Fin 27), s.card = 8 →
-    ∃ a ∈ s, ∃ b ∈ s, a ≠ b ∧ W.Adj a b := by
-  set_option maxRecDepth 10000 in
-  decide
+
+/-- A clique search certificate implies clique-freeness (the accepted R(3,7) pattern). -/
+theorem exclude_search (G : SimpleGraph (Fin 27)) [DecidableRel G.Adj] (k : ℕ)
+    (cert : search G k (List.finRange 27) = false) : G.CliqueFree k := by
+  let srch := search G
+  have found (j : ℕ) (vs : List (Fin 27)) (s : Finset (Fin 27)) (hs : G.IsNClique j s)
+      (hsub : ∀ x ∈ s, x ∈ vs) : srch j vs = true := by
+    induction j generalizing vs s with
+    | zero => rfl
+    | succ j ih =>
+      have hne : s.Nonempty := Finset.card_pos.mp (by rw [hs.card_eq]; omega)
+      let v := s.min' hne
+      have hv : v ∈ s := s.min'_mem hne
+      change (vs.any _) = true
+      apply List.any_eq_true.mpr
+      refine ⟨v, hsub v hv, ih _ (s.erase v) (hs.erase_of_mem hv) ?_⟩
+      intro w hw
+      obtain ⟨hne, hw⟩ := Finset.mem_erase.mp hw
+      exact List.mem_filter.mpr ⟨hsub w hw, decide_eq_true
+        ⟨lt_of_le_of_ne (s.min'_le _ hw) hne.symm, hs.isClique hv hw hne.symm⟩⟩
+  intro s hs
+  have yes := found k (List.finRange 27) s hs (by simp)
+  change srch k (List.finRange 27) = false at cert
+  simp_all
 
 /-- The witness has no 3-clique. -/
-theorem W_cliqueFree3 : W.CliqueFree 3 := by
-  intro t ht
-  obtain ⟨a, b, c, hab, hbc, hac, rfl⟩ := Finset.card_eq_three.mp ht.card_eq
-  have h1 : W.Adj a b := ht.isClique (by simp) (by simp) hab
-  have h2 : W.Adj b c := ht.isClique (by simp) (by simp) hac
-  have h3 : W.Adj a c := ht.isClique (by simp) (by simp) hbc
-  exact W_raw_trianglefree a b c ⟨h1, h2, h3⟩
+theorem W_cliqueFree3 : W.CliqueFree 3 := exclude_search W 3 (by rfl)
+
+/-- The raw absence of an independent 8-set, by `decide` over all 2 220 075 eight-element
+subsets (the search-based certificate blew the 2 GB kernel memory limit). -/
+theorem W_raw_no_indep8 : ∀ s : Finset (Fin 27), s.card = 8 →
+    ∃ a ∈ s, ∃ b ∈ s, a ≠ b ∧ W.Adj a b := by
+  set_option maxHeartbeats 1000000000 in
+  decide
 
 /-- The witness has no independent 8-set. -/
 theorem W_indepSetFree8 : W.IndepSetFree 8 := by
@@ -91,9 +112,8 @@ theorem W_indepSetFree8 : W.IndepSetFree 8 := by
 
 /-! ### The Erdos-Szekeres recursion (for the nonemptiness of the Ramsey set) -/
 
-/-- A clique-free graph on `n` vertices has a vertex of degree `<= n - 1`; more usefully: if
-`v` has fewer than `a` neighbours then at least `b` vertices are non-neighbours of `v`
-(excluding `v` itself), whenever `a + b = n`. -/
+/-- If `v` has fewer than `a` neighbours in a graph on `a + b` vertices, then at least `b`
+vertices are non-neighbours of `v` (excluding `v` itself). -/
 theorem nonneighbors_ge {n a b : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (v : Fin n) (hba : a + b = n) (hge : ¬ a ≤ (G.neighborFinset v).card) :
     b ≤ ((G.neighborFinset v)ᶜ \ {v}).card := by
@@ -112,24 +132,25 @@ theorem nonneighbors_ge {n a b : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.
     rw [h1, Finset.card_singleton]
   have hfin : ((G.neighborFinset v)ᶜ \ {v}).card = n - (G.neighborFinset v).card - 1 := by
     rw [hsd, hcompl]
-  have : n - (G.neighborFinset v).card - 1 = b + (a - 1 - (G.neighborFinset v).card) := by
-    omega
-  have hpos : 1 ≤ a := by omega
+  have hsplit : n = (G.neighborFinset v).card + ((G.neighborFinset v)ᶜ).card := by
+    rw [← Finset.card_union_of_disjoint (Finset.disjoint_compl_right), Fintype.card_fin]
+    rfl
   omega
 
 /-- The Erdos-Szekeres recursion step. -/
-theorem IsGraphRamsey_add (a b k l : ℕ) (hk : 0 < k) (hl : 0 < l)
+theorem IsGraphRamsey_add (a b k l : ℕ) (hpos : 0 < a + b) (hk : 0 < k) (hl : 0 < l)
     (h1 : RamseyNumbers.IsGraphRamsey a (k - 1) l)
     (h2 : RamseyNumbers.IsGraphRamsey b k (l - 1)) :
     RamseyNumbers.IsGraphRamsey (a + b) k l := by
   classical
   rintro G ⟨hGk, hGcl⟩
-  obtain ⟨v⟩ : Nonempty (Fin (a + b)) := ⟨⟨0, by omega⟩⟩
+  obtain ⟨v⟩ : Nonempty (Fin (a + b)) := ⟨⟨0, hpos⟩⟩
   by_cases hge : a ≤ (G.neighborFinset v).card
-  · -- Case 1: v has at least a neighbours. Embed Fin a into them.
+  · -- Case 1: v has at least a neighbours; embed Fin a into N(v).
     obtain ⟨e, he⟩ := Function.Embedding.exists_of_card_le_finset (α := Fin a)
       (s := G.neighborFinset v) (by simpa using hge)
-    have hv (i : Fin a) : G.Adj v (e i) := (G.mem_neighborFinset v (e i)).mp (he ⟨i, rfl⟩)
+    have hv : ∀ i : Fin a, G.Adj v (e i) := fun i =>
+      (G.mem_neighborFinset v (e i)).mp (he ⟨i, rfl⟩)
     have hcomp := h1 (G.comap e)
     by_cases hc1 : (G.comap e).CliqueFree (k - 1)
     · -- The complement of the comap has an l-clique; its image is an l-clique of Gᶜ.
@@ -145,7 +166,7 @@ theorem IsGraphRamsey_add (a b k l : ℕ) (hk : 0 < k) (hl : 0 < l)
       obtain ⟨y0, hy0, rfl⟩ := Finset.mem_image.mp hy
       have hxy0 : x0 ≠ y0 := fun h => hxy (by rw [h])
       exact ⟨fun h => hxy0 (e.injective h), (ht.isClique hx0 hy0 hxy0).2⟩
-    · -- The comap has a (k-1)-clique; add v to it (v is adjacent to all of them).
+    · -- The comap has a (k-1)-clique; add v (v is adjacent to all of them).
       obtain ⟨t, ht⟩ := not_forall.mp hc1
       have ht : (G.comap e).IsNClique (k - 1) t := not_not.mp ht
       have himg : (t.image e).card = k - 1 := by
@@ -154,29 +175,27 @@ theorem IsGraphRamsey_add (a b k l : ℕ) (hk : 0 < k) (hl : 0 < l)
       have hvnot : v ∉ t.image e := by
         intro hmem
         obtain ⟨x0, hx0, hxv⟩ := Finset.mem_image.mp hmem
-        rw [hxv] at hx0
-        exact (G.loopless.irrefl v) (hx0 ▸ hv x0)
+        have h' := hv x0
+        rw [hxv] at h'
+        exact (G.loopless.irrefl v) h'
       have hcard : (insert v (t.image e)).card = k := by
         rw [Finset.card_insert_of_notMem hvnot, himg]
         omega
       refine hGk _ ⟨?_, hcard⟩
       intro x hx y hy hxy
-      by_cases hxv : x = v
-      · subst hxv
-        obtain ⟨y0, hy0, rfl⟩ := Finset.mem_image.mp hy
-        exact hv y0
-      · by_cases hyv : y = v
-        · subst hyv
-          obtain ⟨x0, hx0, rfl⟩ := Finset.mem_image.mp hx
-          exact hv x0
-        · obtain ⟨x0, hx0, rfl⟩ := Finset.mem_image.mp (by
-            rcases Finset.mem_insert.mp hx with h | h
-            · exact absurd h hxv
-            · exact h)
-          obtain ⟨y0, hy0, rfl⟩ := Finset.mem_image.mp (by
-            rcases Finset.mem_insert.mp hy with h | h
-            · exact absurd h hyv
-            · exact h)
+      have hxe : x = v ∨ x ∈ t.image e := Finset.mem_insert.mp hx
+      have hye : y = v ∨ y ∈ t.image e := Finset.mem_insert.mp hy
+      rcases hxe with hxe | hx2
+      · rw [hxe]
+        rcases hye with hye | hy2
+        · exact (absurd (hxe.trans hye.symm) hxy).elim
+        · obtain ⟨y0, hy0, rfl⟩ := Finset.mem_image.mp hy2
+          exact hv y0
+      · obtain ⟨x0, hx0, rfl⟩ := Finset.mem_image.mp hx2
+        rcases hye with hye | hy2
+        · rw [hye]
+          exact (G.adj_comm (e x0) v).mpr (hv x0)
+        · obtain ⟨y0, hy0, rfl⟩ := Finset.mem_image.mp hy2
           have hxy0 : x0 ≠ y0 := fun h => hxy (by rw [h])
           exact ht.isClique hx0 hy0 hxy0
   · -- Case 2: v has fewer than a neighbours, so at least b non-neighbours (excl. v).
@@ -184,14 +203,47 @@ theorem IsGraphRamsey_add (a b k l : ℕ) (hk : 0 < k) (hl : 0 < l)
     obtain ⟨e, he⟩ := Function.Embedding.exists_of_card_le_finset (α := Fin b)
       (s := (G.neighborFinset v)ᶜ \ {v}) (by
         simpa using nonneighbors_ge G v hba hge)
-    have hv (i : Fin b) : ¬ G.Adj v (e i) ∧ e i ≠ v := by
+    have hv : ∀ i : Fin b, ¬ G.Adj v (e i) ∧ e i ≠ v := fun i => by
       obtain ⟨h1', h2'⟩ := Finset.mem_sdiff.mp (he ⟨i, rfl⟩)
       exact ⟨(G.mem_neighborFinset v (e i)).not.mp (Finset.mem_compl.mp h1'),
         Finset.mem_singleton.not.mp h2'⟩
+    have hvadj : ∀ y0 : Fin b, Gᶜ.Adj v (e y0) := fun y0 => by
+      obtain ⟨h1', h2'⟩ := hv y0
+      exact ⟨Ne.symm h2', h1'⟩
     have hcomp := h2 (G.comap e)
     by_cases hc1 : (G.comap e).CliqueFree k
-    · -- The comap has a k-clique; its image is a k-clique of G.
+    · -- The complement of the comap has an (l-1)-clique; add v (v is non-adjacent to all).
       have hc2 : ¬ ((G.comap e)ᶜ).CliqueFree (l - 1) := fun hc => hcomp ⟨hc1, hc⟩
+      obtain ⟨t, ht⟩ := not_forall.mp hc2
+      have ht : ((G.comap e)ᶜ).IsNClique (l - 1) t := not_not.mp ht
+      have himg : (t.image e).card = l - 1 := by
+        rw [Finset.card_image_of_injOn e.injective.injOn]
+        exact ht.card_eq
+      have hvnot : v ∉ t.image e := by
+        intro hmem
+        obtain ⟨x0, hx0, hxv⟩ := Finset.mem_image.mp hmem
+        exact (hv x0).2 hxv
+      have hcard : (insert v (t.image e)).card = l := by
+        rw [Finset.card_insert_of_notMem hvnot, himg]
+        omega
+      refine hGcl _ ⟨?_, hcard⟩
+      intro x hx y hy hxy
+      have hxe : x = v ∨ x ∈ t.image e := Finset.mem_insert.mp hx
+      have hye : y = v ∨ y ∈ t.image e := Finset.mem_insert.mp hy
+      rcases hxe with hxe | hx2
+      · rw [hxe]
+        rcases hye with hye | hy2
+        · exact (absurd (hxe.trans hye.symm) hxy).elim
+        · obtain ⟨y0, hy0, rfl⟩ := Finset.mem_image.mp hy2
+          exact hvadj y0
+      · obtain ⟨x0, hx0, rfl⟩ := Finset.mem_image.mp hx2
+        rcases hye with hye | hy2
+        · rw [hye]
+          exact (Gᶜ.adj_comm (e x0) v).mpr (hvadj x0)
+        · obtain ⟨y0, hy0, rfl⟩ := Finset.mem_image.mp hy2
+          have hxy0 : x0 ≠ y0 := fun h => hxy (by rw [h])
+          exact ⟨fun h => hxy0 (e.injective h), (ht.isClique hx0 hy0 hxy0).2⟩
+    · -- The comap has a k-clique; its image is a k-clique of G.
       obtain ⟨t, ht⟩ := not_forall.mp hc1
       have ht : (G.comap e).IsNClique k t := not_not.mp ht
       have himg : (t.image e).card = k := by
@@ -202,79 +254,54 @@ theorem IsGraphRamsey_add (a b k l : ℕ) (hk : 0 < k) (hl : 0 < l)
       obtain ⟨x0, hx0, rfl⟩ := Finset.mem_image.mp hx
       obtain ⟨y0, hy0, rfl⟩ := Finset.mem_image.mp hy
       have hxy0 : x0 ≠ y0 := fun h => hxy (by rw [h])
-      exact ⟨fun h => hxy0 (e.injective h), (ht.isClique hx0 hy0 hxy0).2⟩
-    · -- The complement of the comap has an (l-1)-clique; add v (v is non-adjacent to all).
-      obtain ⟨t, ht⟩ := not_forall.mp hc2
-      have ht : ((G.comap e)ᶜ).IsNClique (l - 1) t := not_not.mp ht
-      have himg : (t.image e).card = l - 1 := by
-        rw [Finset.card_image_of_injOn e.injective.injOn]
-        exact ht.card_eq
-      have hvnot : v ∉ t.image e := by
-        intro hmem
-        obtain ⟨x0, hx0, hxv⟩ := Finset.mem_image.mp hmem
-        obtain ⟨h1', h2'⟩ := hv x0
-        rw [← hxv] at h1'
-        exact h1' (G.loopless.irrefl v)
-      have hcard : (insert v (t.image e)).card = l := by
-        rw [Finset.card_insert_of_notMem hvnot, himg]
-        omega
-      refine hGcl _ ⟨?_, hcard⟩
-      intro x hx y hy hxy
-      by_cases hxv : x = v
-      · subst hxv
-        obtain ⟨y0, hy0, rfl⟩ := Finset.mem_image.mp hy
-        obtain ⟨h1', h2'⟩ := hv y0
-        exact h1' rfl
-      · by_cases hyv : y = v
-        · subst hyv
-          obtain ⟨x0, hx0, rfl⟩ := Finset.mem_image.mp hx
-          obtain ⟨h1', h2'⟩ := hv x0
-          exact h1' rfl
-        · obtain ⟨x0, hx0, rfl⟩ := Finset.mem_image.mp (by
-            rcases Finset.mem_insert.mp hx with h | h
-            · exact absurd h hxv
-            · exact h)
-          obtain ⟨y0, hy0, rfl⟩ := Finset.mem_image.mp (by
-            rcases Finset.mem_insert.mp hy with h | h
-            · exact absurd h hyv
-            · exact h)
-          have hxy0 : x0 ≠ y0 := fun h => hxy (by rw [h])
-          exact ⟨fun h => hxy0 (e.injective h), (ht.isClique hx0 hy0 hxy0).2⟩
+      exact ht.isClique hx0 hy0 hxy0
 
 /-- `R(2, l) = l`: every graph on `l` vertices has an edge or its complement is complete. -/
 theorem IsGraphRamsey_2_l (l : ℕ) (hl : 0 < l) : RamseyNumbers.IsGraphRamsey l 2 l := by
   classical
   intro G ⟨hGk, hGcl⟩
-  -- `hGk : G.CliqueFree 2` means `G` has no edges.
   have hnoedge : ∀ x y : Fin l, ¬ G.Adj x y := by
     intro x y hadj
-    exact hGk ⟨{x, y}, ⟨fun a ha b hb hab => by
-      simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
-      rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-      · exact absurd rfl hab
-      · exact hadj
-      · exact hadj.symm
-      · exact absurd rfl hab, by
-        rw [Finset.card_insert_of_notMem (by simp [hadj.ne]), Finset.card_singleton]⟩⟩
-  -- Then every pair of distinct vertices is adjacent in the complement, so `Finset.univ`
-  -- is an `l`-clique of `Gᶜ`, contradicting `hGcl`.
-  exact hGcl ⟨Finset.univ, ⟨fun a _ b _ hab => ⟨hab, hnoedge a b⟩, Fintype.card_fin⟩⟩
+    have hxy : x ≠ y := hadj.ne
+    have hxny : x ∉ ({y} : Finset (Fin l)) := by simp [hxy]
+    have h2 : G.IsNClique 2 (insert x {y}) := by
+      rw [SimpleGraph.isNClique_iff]
+      refine ⟨?_, ?_⟩
+      · rw [SimpleGraph.isClique_iff]
+        exact fun a ha b hb hab => by
+          simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
+          rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
+          · exact absurd rfl hab
+          · exact hadj
+          · exact hadj.symm
+          · exact absurd rfl hab
+      · rw [Finset.card_insert_of_notMem hxny, Finset.card_singleton]
+    exact hGk (insert x {y}) h2
+  have huniv : Gᶜ.IsNClique l (Finset.univ : Finset (Fin l)) := by
+    rw [SimpleGraph.isNClique_iff]
+    refine ⟨?_, ?_⟩
+    · rw [SimpleGraph.isClique_iff]
+      exact fun a _ b _ hab => ⟨hab, hnoedge a b⟩
+    · simp
+  exact hGcl Finset.univ huniv
 
 /-- `R(3, 1) = 1`: a single vertex is a 1-clique of the complement. -/
 theorem IsGraphRamsey_3_1 : RamseyNumbers.IsGraphRamsey 1 3 1 := by
   intro G ⟨hGk, hGcl⟩
-  exact hGcl ⟨{0}, ⟨fun a _ b _ hab => absurd rfl hab, by simp⟩⟩
+  have h1 : Gᶜ.IsNClique 1 ({0} : Finset (Fin 1)) := by
+    rw [SimpleGraph.isNClique_singleton]
+  exact hGcl {0} h1
 
 /-- The Erdos-Szekeres chain: `R(3, 8) <= 36`, so `IsGraphRamsey 36 3 8` holds and the Ramsey
 set for `(3, 8)` is nonempty. -/
 theorem IsGraphRamsey_36_3_8 : RamseyNumbers.IsGraphRamsey 36 3 8 :=
-  IsGraphRamsey_add 8 28 3 8 (by omega) (by omega) (IsGraphRamsey_2_l 8 (by omega))
-    (IsGraphRamsey_add 7 21 3 7 (by omega) (by omega) (IsGraphRamsey_2_l 7 (by omega))
-      (IsGraphRamsey_add 6 15 3 6 (by omega) (by omega) (IsGraphRamsey_2_l 6 (by omega))
-        (IsGraphRamsey_add 5 10 3 5 (by omega) (by omega) (IsGraphRamsey_2_l 5 (by omega))
-          (IsGraphRamsey_add 4 6 3 4 (by omega) (by omega) (IsGraphRamsey_2_l 4 (by omega))
-            (IsGraphRamsey_add 3 3 3 3 (by omega) (by omega) (IsGraphRamsey_2_l 3 (by omega))
-              (IsGraphRamsey_add 2 1 3 2 (by omega) (by omega) (IsGraphRamsey_2_l 2 (by omega))
+  IsGraphRamsey_add 8 28 3 8 (by omega) (by omega) (by omega) (IsGraphRamsey_2_l 8 (by omega))
+    (IsGraphRamsey_add 7 21 3 7 (by omega) (by omega) (by omega) (IsGraphRamsey_2_l 7 (by omega))
+      (IsGraphRamsey_add 6 15 3 6 (by omega) (by omega) (by omega) (IsGraphRamsey_2_l 6 (by omega))
+        (IsGraphRamsey_add 5 10 3 5 (by omega) (by omega) (by omega) (IsGraphRamsey_2_l 5 (by omega))
+          (IsGraphRamsey_add 4 6 3 4 (by omega) (by omega) (by omega) (IsGraphRamsey_2_l 4 (by omega))
+            (IsGraphRamsey_add 3 3 3 3 (by omega) (by omega) (by omega) (IsGraphRamsey_2_l 3 (by omega))
+              (IsGraphRamsey_add 2 1 3 2 (by omega) (by omega) (by omega) (IsGraphRamsey_2_l 2 (by omega))
                 IsGraphRamsey_3_1))))))
 
 /-- H1: the lower bound, concluded from the witness. -/
