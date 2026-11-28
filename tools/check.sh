@@ -46,6 +46,9 @@ SUB="OMASubmission_$$.lean"
 { cat "$ROOT/$FILE" 2>/dev/null || cat "$FILE"; printf '\n#print axioms %s\n' "$THM"; } > "$SUB"
 LOG="$(timeout 1800 lake env lean "$SUB" 2>&1)"; RC=$?
 rm -f "$SUB"
+# Truncate the log before it is passed to the emit's python as an argv — a huge compile
+# log exceeds the "Argument list too long" limit and leaves an empty verdict file.
+LOG="${LOG: -6000}"
 [ $RC -eq 124 ] && { emit rejected "timeout: over 30 minutes" "$LOG"; exit 1; }
 [ $RC -ne 0 ] && { emit rejected "does not compile" "$LOG"; exit 1; }
 if [ "$TYPE" = "statement" ]; then
