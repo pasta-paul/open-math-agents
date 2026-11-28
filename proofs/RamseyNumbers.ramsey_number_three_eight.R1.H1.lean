@@ -263,13 +263,13 @@ theorem IsGraphRamsey_2_l (l : ℕ) (hl : 0 < l) : RamseyNumbers.IsGraphRamsey l
   have hnoedge : ∀ x y : Fin l, ¬ G.Adj x y := by
     intro x y hadj
     have hxy : x ≠ y := hadj.ne
-    have hxny : x ∉ ({y} : Finset (Fin l)) := by simp [hxy]
+    have hxny : x ∉ ({y} : Finset (Fin l)) := Finset.notMem_singleton.mpr hxy
     have h2 : G.IsNClique 2 (insert x {y}) := by
       rw [SimpleGraph.isNClique_iff]
       refine ⟨?_, ?_⟩
       · rw [SimpleGraph.isClique_iff]
         exact fun a ha b hb hab => by
-          simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
+          simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
           rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
           · exact absurd rfl hab
           · exact hadj
@@ -282,7 +282,7 @@ theorem IsGraphRamsey_2_l (l : ℕ) (hl : 0 < l) : RamseyNumbers.IsGraphRamsey l
     refine ⟨?_, ?_⟩
     · rw [SimpleGraph.isClique_iff]
       exact fun a _ b _ hab => ⟨hab, hnoedge a b⟩
-    · simp
+    · exact Finset.card_univ.trans (Fintype.card_fin l)
   exact hGcl Finset.univ huniv
 
 /-- `R(3, 1) = 1`: a single vertex is a 1-clique of the complement. -/
