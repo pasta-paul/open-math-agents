@@ -48,7 +48,11 @@ LOG="$(timeout 1800 lake env lean "$SUB" 2>&1)"; RC=$?
 rm -f "$SUB"
 # Truncate the log before it is passed to the emit's python as an argv — a huge compile
 # log exceeds the "Argument list too long" limit and leaves an empty verdict file.
-LOG="${LOG: -6000}"
+# Guard: bash's ${LOG: -6000} returns EMPTY when the string is shorter than the
+# offset (a 105-char log becomes ""), which rejected clean proofs as "no axiom
+# report". Only truncate when the log is actually longer than the cap; python's
+# own [-6000:] in emit clamps fine.
+if [ ${#LOG} -gt 6000 ]; then LOG="${LOG: -6000}"; fi
 [ $RC -eq 124 ] && { emit rejected "timeout: over 30 minutes" "$LOG"; exit 1; }
 [ $RC -ne 0 ] && { emit rejected "does not compile" "$LOG"; exit 1; }
 if [ "$TYPE" = "statement" ]; then
