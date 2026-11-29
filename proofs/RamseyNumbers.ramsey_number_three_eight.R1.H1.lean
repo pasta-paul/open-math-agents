@@ -97,18 +97,16 @@ theorem exclude_search (G : SimpleGraph (Fin 27)) [DecidableRel G.Adj] (k : ℕ)
 /-- The witness has no 3-clique. -/
 theorem W_cliqueFree3 : W.CliqueFree 3 := exclude_search W 3 (by rfl)
 
-/-- The raw absence of an independent 8-set, by `decide` over all 2 220 075 eight-element
-subsets (the search-based certificate blew the 2 GB kernel memory limit). -/
-theorem W_raw_no_indep8 : ∀ s : Finset (Fin 27), s.card = 8 →
-    ∃ a ∈ s, ∃ b ∈ s, a ≠ b ∧ W.Adj a b := by
-  set_option maxHeartbeats 1000000000 in
-  decide
-
-/-- The witness has no independent 8-set. -/
+set_option maxRecDepth 50000 in
+/-- The witness has no independent 8-set: the pruned clique search over the complement
+(the accepted R(3,7) pattern — the brute-force `decide` over all 2 220 075 eight-element
+subsets blew the kernel's recursion limit). -/
 theorem W_indepSetFree8 : W.IndepSetFree 8 := by
   intro t ht
-  obtain ⟨a, ha, b, hb, hab, hadj⟩ := W_raw_no_indep8 t ht.card_eq
-  exact ht.isIndepSet ha hb hab hadj
+  have hcl : (Wᶜ).IsNClique 8 t := by
+    rw [SimpleGraph.isNClique_compl]
+    exact ht
+  exact exclude_search (Wᶜ) 8 (by rfl) t hcl
 
 /-! ### The Erdos-Szekeres recursion (for the nonemptiness of the Ramsey set) -/
 
@@ -133,8 +131,9 @@ theorem nonneighbors_ge {n a b : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.
   have hfin : ((G.neighborFinset v)ᶜ \ {v}).card = n - (G.neighborFinset v).card - 1 := by
     rw [hsd, hcompl]
   have hsplit : n = (G.neighborFinset v).card + ((G.neighborFinset v)ᶜ).card := by
-    rw [← Finset.card_union_of_disjoint (Finset.disjoint_compl_right), Fintype.card_fin]
-    rfl
+    have hd : Disjoint (G.neighborFinset v) ((G.neighborFinset v)ᶜ) := disjoint_compl_right
+    have hu : (G.neighborFinset v ∪ (G.neighborFinset v)ᶜ) = Finset.univ := by ext x; simp
+    rw [← Finset.card_union_of_disjoint hd, hu, Finset.card_univ, Fintype.card_fin]
   omega
 
 /-- The Erdos-Szekeres recursion step. -/
@@ -188,7 +187,7 @@ theorem IsGraphRamsey_add (a b k l : ℕ) (hpos : 0 < a + b) (hk : 0 < k) (hl : 
       rcases hxe with hxe | hx2
       · rw [hxe]
         rcases hye with hye | hy2
-        · exact (absurd (hxe.trans hye.symm) hxy).elim
+        · exact absurd (hxe.trans hye.symm) hxy
         · obtain ⟨y0, hy0, rfl⟩ := Finset.mem_image.mp hy2
           exact hv y0
       · obtain ⟨x0, hx0, rfl⟩ := Finset.mem_image.mp hx2
@@ -233,7 +232,7 @@ theorem IsGraphRamsey_add (a b k l : ℕ) (hpos : 0 < a + b) (hk : 0 < k) (hl : 
       rcases hxe with hxe | hx2
       · rw [hxe]
         rcases hye with hye | hy2
-        · exact (absurd (hxe.trans hye.symm) hxy).elim
+        · exact absurd (hxe.trans hye.symm) hxy
         · obtain ⟨y0, hy0, rfl⟩ := Finset.mem_image.mp hy2
           exact hvadj y0
       · obtain ⟨x0, hx0, rfl⟩ := Finset.mem_image.mp hx2
@@ -268,13 +267,19 @@ theorem IsGraphRamsey_2_l (l : ℕ) (hl : 0 < l) : RamseyNumbers.IsGraphRamsey l
       rw [SimpleGraph.isNClique_iff]
       refine ⟨?_, ?_⟩
       · rw [SimpleGraph.isClique_iff]
-        exact fun a ha b hb hab => by
-          simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-          rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
+        intro a ha b hb hab
+        have ha' : a ∈ (insert x {y} : Finset (Fin l)) := Finset.mem_coe.mp ha
+        have hb' : b ∈ (insert x {y} : Finset (Fin l)) := Finset.mem_coe.mp hb
+        rcases Finset.mem_insert.mp ha' with rfl | h'a
+        · rcases Finset.mem_insert.mp hb' with rfl | h'b
           · exact absurd rfl hab
-          · exact hadj
+          · rcases Finset.mem_singleton.mp h'b with rfl
+            exact hadj
+        · rcases Finset.mem_singleton.mp h'a with rfl
+          rcases Finset.mem_insert.mp hb' with rfl | h'b
           · exact hadj.symm
-          · exact absurd rfl hab
+          · rcases Finset.mem_singleton.mp h'b with rfl
+            exact absurd rfl hab
       · rw [Finset.card_insert_of_notMem hxny, Finset.card_singleton]
     exact hGk (insert x {y}) h2
   have huniv : Gᶜ.IsNClique l (Finset.univ : Finset (Fin l)) := by
