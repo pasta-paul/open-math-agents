@@ -22,3 +22,4 @@ wandb/
 # OS junk
 .DS_Store
 Thumbs.db
+r38/.lake/
