@@ -114,57 +114,204 @@ def isEdge (i j : Fin 27) : Bool := isEdgeU i.val j.val || isEdgeU j.val i.val
 theorem isEdge_symm (i j : Fin 27) : isEdge i j = isEdge j i := by
   simp only [isEdge, Bool.or_comm]
 
+theorem isEdgeU_diag : ∀ i : Fin 27, isEdgeU i.val i.val = false := by
+  decide
+
 theorem isEdge_irrefl (i : Fin 27) : isEdge i i = false := by
-  simp only [isEdge, Bool.or_self]; rfl
+  simp only [isEdge, Bool.or_self]
+  exact isEdgeU_diag i
 
 /-- **No red triangle**: no three mutually adjacent vertices in the witness. -/
 theorem triangleFree : ∀ i j k : Fin 27,
     isEdge i j = true ∧ isEdge j k = true ∧ isEdge i k = true → False := by
   decide
 
-/-! ### The "no independent 8-set" finite check
+/-- Symmetric adjacency on raw vertex numbers. -/
+def isEdgeN (x y : Nat) : Bool := isEdgeU x y || isEdgeU y x
 
-An independent 8-set is encoded as a bitmask `m < 2^27` with exactly 8 set bits.
-`maskHasEdge m` asks whether the vertex set of `m` contains a red edge.
-The check enumerates all 2^27 masks natively. -/
+/-- Some pair of DISTINCT vertices in `l` is adjacent. -/
+def hasAdjList : List Nat → Bool
+  | [] => false
+  | x :: xs => (xs.any (fun y => x != y && isEdgeN x y)) || hasAdjList xs
 
-/-- Count of set bits among bits 0..k-1. -/
-def cnt (m : Nat) : Nat → Nat
-  | 0 => 0
-  | k+1 => (if m.testBit k then 1 else 0) + cnt m k
+/-- `checkAux v chosen`: every 8-element set `S` with `chosen ⊆ S ⊆ chosen ∪ {0..v-1}`
+contains an adjacent pair (the pool `{0..v-1}` shrinks as `v` decreases). -/
+def checkAux : Nat → List Nat → Bool
+  | 0, chosen => if chosen.length == 8 then hasAdjList chosen else true
+  | v+1, chosen => checkAux v (v :: chosen) && checkAux v chosen
 
-def popcnt (m : Nat) : Nat := cnt m 27
-
-/-- Does the vertex set of mask `m` contain a red edge (pair i<j, both bits set, adjacent)? -/
-def maskHasEdge (m : Nat) : Bool :=
-  (List.range 27).any (fun i =>
-    if m.testBit i then
-      ((List.range 27).filter (fun j => i < j && m.testBit j)).any
-        (fun j => isEdgeU i j)
-    else false)
-
-/-- **No independent 8-set**: every 8-subset of the witness contains a red edge. -/
-theorem noIndep8_mask : ∀ m : Nat, m < 2^27 → popcnt m = 8 → maskHasEdge m = true := by
+/-- The finite check: every 8-subset of {0..26} contains an adjacent pair. -/
+theorem check : checkAux 27 [] = true := by
   native_decide
 
-/-! ### Bridge: injective f : Fin 8 -> Fin 27 gives an 8-bit mask -/
+/-! ### The bridge -/
 
-def maskOf (f : Fin 8 → Fin 27) : Nat := (List.range 8).foldl (fun acc k => acc + 2^(f ⟨k, by omega⟩).val) 0
+theorem length_le_of_subset_nodup : ∀ {S chosen : List Nat},
+    S.Nodup → S ⊆ chosen → S.length ≤ chosen.length := by
+  intro S
+  induction S with
+  | nil => intro chosen _ _; simp
+  | cons x xs ih =>
+    intro chosen hnodup hsub
+    have hx : x ∈ chosen := hsub (List.mem_cons_self)
+    have hxs_nodup : xs.Nodup := (List.nodup_cons.mp hnodup).2
+    have hx_nin_xs : x ∉ xs := (List.nodup_cons.mp hnodup).1
+    have hsub2 : xs ⊆ chosen.erase x := by
+      intro z hz
+      have hz1 : z ∈ chosen := hsub (List.mem_cons_of_mem _ hz)
+      have hz2 : z ≠ x := by
+        intro h
+        exact hx_nin_xs (h ▸ hz)
+      exact (List.mem_erase_of_ne hz2).mpr hz1
+    have hxs : xs.length ≤ (chosen.erase x).length := ih hxs_nodup hsub2
+    by_cases hxm : x ∈ chosen
+    · have hpos : 0 < chosen.length := by
+        cases chosen with
+        | nil => simp at hxm
+        | cons y ys => simp
+      calc (x :: xs).length = xs.length + 1 := rfl
+        _ ≤ (chosen.erase x).length + 1 := by omega
+        _ ≤ chosen.length := by
+            have h3 : (chosen.erase x).length = chosen.length - 1 := List.length_erase_of_mem hxm
+            omega
+    · exact absurd hx hxm
 
-theorem testBit_maskOf (f : Fin 8 → Fin 27) (k : Fin 8) : (maskOf f).testBit (f k).val = true := by
-  unfold maskOf
-  induction (k : Nat) with
-  | zero => simp [List.foldl]; sorry
-  | succ n ih => sorry
+theorem hasAdjList_spec : ∀ l, hasAdjList l = true →
+    ∃ x y, x ∈ l ∧ y ∈ l ∧ x ≠ y ∧ isEdgeN x y = true := by
+  intro l
+  induction l with
+  | nil => intro h; simp [hasAdjList] at h
+  | cons x xs ih =>
+    intro h
+    simp only [hasAdjList, Bool.or_eq_true] at h
+    rcases h with h1 | h2
+    · have ⟨y, hy, hcond⟩ := List.any_eq_true.mp h1
+      have hsplit := (Bool.and_eq_true _ _).mp hcond
+      have hy' : y ∈ x :: xs := List.mem_cons_of_mem _ hy
+      have hne : x ≠ y := bne_iff_ne.mp hsplit.1
+      exact ⟨x, y, List.mem_cons_self, hy', hne, hsplit.2⟩
+    · obtain ⟨a, b, ha, hb, hab, hcon⟩ := ih h2
+      exact ⟨a, b, List.mem_cons_of_mem _ ha, List.mem_cons_of_mem _ hb, hab, hcon⟩
+
+theorem checkAux_spec : ∀ v chosen, (∀ x ∈ chosen, v ≤ x) → chosen.Nodup →
+    checkAux v chosen = true →
+    ∀ S : List Nat, S.Nodup → S.length = 8 → (chosen ⊆ S) → (∀ x ∈ S, x ∉ chosen → x < v) →
+    ∃ x y, x ∈ S ∧ y ∈ S ∧ x ≠ y ∧ isEdgeN x y = true := by
+  intro v
+  induction v with
+  | zero =>
+    intro chosen hge hnd hcheck S hSnd hSlen hsub hlt
+    have hSsub : S ⊆ chosen := by
+      intro z hz
+      by_cases hzc : z ∈ chosen
+      · exact hzc
+      · have := hlt z hz hzc
+        omega
+    have h1 : S.length ≤ chosen.length := length_le_of_subset_nodup hSnd hSsub
+    have h2 : chosen.length ≤ S.length := length_le_of_subset_nodup hnd hsub
+    have hcl : chosen.length = 8 := by omega
+    have hcheck' : hasAdjList chosen = true := by
+      simp only [checkAux, hcl] at hcheck
+      exact hcheck
+    obtain ⟨x, y, hx, hy, hxy, hcon⟩ := hasAdjList_spec _ hcheck'
+    exact ⟨x, y, hsub hx, hsub hy, hxy, hcon⟩
+  | succ v ih =>
+    intro chosen hge hnd hcheck S hSnd hSlen hsub hlt
+    simp only [checkAux, Bool.and_eq_true] at hcheck
+    obtain ⟨h1, h2⟩ := hcheck
+    by_cases hvs : v ∈ S
+    · have hge' : ∀ x ∈ v :: chosen, v ≤ x := by
+        intro z hz
+        rcases List.mem_cons.mp hz with rfl | hz'
+        · omega
+        · have := hge z hz'
+          omega
+      have hnd' : (v :: chosen).Nodup := by
+        refine List.nodup_cons.mpr ⟨?_, hnd⟩
+        intro hmem
+        have := hge v hmem
+        omega
+      have hsub' : v :: chosen ⊆ S := by
+        intro z hz
+        rcases List.mem_cons.mp hz with rfl | hz'
+        · exact hvs
+        · exact hsub hz'
+      have hlt' : ∀ x ∈ S, x ∉ v :: chosen → x < v := by
+        intro z hzS hznc
+        have h1 : z ≠ v := by
+          intro h
+          exact hznc (by rw [h]; exact List.mem_cons_self)
+        have h2 : z ∉ chosen := by
+          intro h
+          exact hznc (List.mem_cons_of_mem _ h)
+        have := hlt z hzS h2
+        omega
+      exact ih (v :: chosen) hge' hnd' h1 S hSnd hSlen hsub' hlt'
+    · have hge' : ∀ x ∈ chosen, v ≤ x := by
+        intro z hz
+        have := hge z hz
+        omega
+      have hlt' : ∀ x ∈ S, x ∉ chosen → x < v := by
+        intro z hzS hznc
+        have hzv : z ≠ v := by
+          intro h
+          exact hvs (h ▸ hzS)
+        have := hlt z hzS hznc
+        omega
+      exact ih chosen hge' hnd h2 S hSnd hSlen hsub hlt'
+
+/-! ### No independent 8-set -/
+
+theorem nodup_map_of_inj : ∀ (α β : Type) (_ : DecidableEq β) (l : List α) (g : α → β),
+    l.Nodup → (∀ a b, g a = g b → a = b) → (l.map g).Nodup := by
+  intro α β _ l g hnd hinj
+  induction l with
+  | nil => simp
+  | cons x xs ih =>
+    have h1 : x ∉ xs := (List.nodup_cons.mp hnd).1
+    have h2 : xs.Nodup := (List.nodup_cons.mp hnd).2
+    refine List.nodup_cons.mpr ⟨?_, ih h2⟩
+    intro hmem
+    obtain ⟨z, hz, hgz⟩ := List.mem_map.mp hmem
+    have hzx : z = x := hinj z x hgz
+    exact h1 (hzx ▸ hz)
 
 theorem noIndep8 : ∀ f : Fin 8 → Fin 27, Function.Injective f →
-    ∃ i j : Fin 8, i ≠ j ∧ isEdge (f i) (f j) = false := by
-  sorry
+    ∃ i j : Fin 8, i ≠ j ∧ isEdge (f i) (f j) = true := by
+  intro f hf
+  have hinj : ∀ a b : Fin 8, (f a).val = (f b).val → a = b := by
+    intro a b h
+    exact hf (Fin.val_inj.mp h)
+  have hLnodup : ((List.finRange 8).map (fun k => (f k).val)).Nodup :=
+    nodup_map_of_inj (Fin 8) Nat inferInstance (List.finRange 8) (fun k => (f k).val)
+      (List.nodup_finRange 8) (fun a b h => hinj a b h)
+  have hLlen : ((List.finRange 8).map (fun k => (f k).val)).length = 8 := by
+    simp [List.length_map, List.length_finRange]
+  have hLlt : ∀ x ∈ (List.finRange 8).map (fun k => (f k).val), x < 27 := by
+    intro x hx
+    obtain ⟨k, _, hkx⟩ := List.mem_map.mp hx
+    have := (f k).isLt
+    omega
+  have hspec := checkAux_spec 27 [] (by simp) (by simp) check
+    ((List.finRange 8).map (fun k => (f k).val))
+    hLnodup hLlen (by simp)
+    (by intro z hz hzc; exact hLlt z hz)
+  obtain ⟨x, y, hx, hy, hxy, hcon⟩ := hspec
+  obtain ⟨i, _, hfi⟩ := List.mem_map.mp hx
+  obtain ⟨j, _, hfj⟩ := List.mem_map.mp hy
+  refine ⟨i, j, ?_, ?_⟩
+  · intro h
+    apply hxy
+    rw [← hfi, ← hfj, h]
+  · have hEq : isEdge (f i) (f j) = isEdgeN (f i).val (f j).val := rfl
+    rw [hEq, hfi, hfj]
+    exact hcon
 
 /-! ### The Ramsey lower bound -/
 
 theorem r38_lower : ∃ col : Fin 27 → Fin 27 → Bool,
     (∀ i j k : Fin 27, col i j = true ∧ col j k = true ∧ col i k = true → False) ∧
     (∀ f : Fin 8 → Fin 27, Function.Injective f →
-      ∃ i j : Fin 8, i ≠ j ∧ col (f i) (f j) = false) := by
-  sorry
+      ∃ i j : Fin 8, i ≠ j ∧ col (f i) (f j) = true) := by
+  exact ⟨isEdge, triangleFree, noIndep8⟩
+

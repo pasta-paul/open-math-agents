@@ -2,6 +2,7 @@ import Lake
 open Lake DSL
 
 package «r38» where
+  weakLeanArgs := #["--tstack=1000000"]
 
 lean_lib «R38» where
 
