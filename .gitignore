@@ -12,3 +12,6 @@ next-env.d.ts
 /data/gen/
 public/map-data.json
 __pycache__/
+
+# Lean build artifacts (r38 checker and any lake build trees)
+.lake/
