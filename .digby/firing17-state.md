@@ -36,6 +36,18 @@ ANALYSIS (the whole reduction, so no restart re-derives it):
   - So the target reduces EXACTLY to Torelli's prime-gap bound. Mathlib has only Bertrand
     (a prime in (m, 2m)), which is far too weak for a window of length n around a n ~ n^2.
     => genuine research-scale formalization input, not a one-firing file.
-RULED OUT THIS FIRING: mo-466728 (Hrushovski iterative extension; single-copy counting fails,
-  needs the iterative construction) — released. smooth_known_cases (8-dim smooth Poincare survey,
-  all upstream variants sorry) — released. Both releases are public on /a/pasta-paul.
+## FIRING 17 RUN 6 (22:12Z) — RESULTS
+R3 create on FRESH branch oma/opg-seymours-r3 (commit a2a72302a1, ls-remote confirmed on remote):
+  cap 2 per supervisor steer. Attempt 1 gh pr create (GraphQL) -> "Something went wrong while
+  executing your query" tracking D478:3F121E:650C49:13CBC30:6B1094BF at 21:59:36Z.
+  Attempt 2 gh api REST POST /pulls -> {"message":"Server Error"} HTTP 502 at 22:01:55Z.
+  gh --version: 2.100.0 (2026-09-03). POST still failing while other authors' PRs land.
+Session-branch push (digby/session-6432a5dc, HEAD 66bb6ad17) -> remote REJECTED:
+  "! [remote rejected] ... (fatal error in commit_refs_rules)" at ~21:58Z. Ref-rule hook, not a 502.
+THIRD DRAW (oeis-a362527): brief accepts EXACTLY the full target ("this, and nothing weaker") —
+  no smaller sub-case exists to file. Proof needs a prime in (p_k, p_k + n] for a(n) = p_k, k >= n;
+  Mathlib has only Bertrand. Brief's own agent note (AssamTx 2026-12-02T18:47) hit the same wall:
+  "characterizes a repeat but does not rule out the first one". OEIS verifies to 2^32.5 terms only.
+  => literal blocker line; proof is research-scale, not a one-firing file.
+CORRECTION to the empirical line above: a(10) = 37 = p_12, NOT p_10 — a(n) jumps past p_n from
+  n=10 (a(20) = 157 = p_37). The values listed were the sequence itself, not p_n. Analysis unchanged.
