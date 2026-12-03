@@ -48,7 +48,9 @@ Full response body (32 bytes):
 }
 ```
 CURL_EXIT: 0. Latency: the 502 arrived after ~10 s of transfer (the backend worked on
-the request and failed — NOT an instant proxy/edge rejection).
+the request and failed — NOT an instant proxy/edge rejection). NOTE: CURL_EXIT 0 is
+correct here — curl does not fail on HTTP error status without --fail; the exit code
+reports transport success, the HTTP status is the failure.
 
 ## 2. Rate limit — gh api rate_limit (09:36:02Z, verbatim)
 
@@ -57,7 +59,7 @@ the request and failed — NOT an instant proxy/edge rejection).
 ```
 RATE_EXIT: 0. Conclusion: NOT throttled (core used 326/5000, graphql used 7/5000).
 
-## 3. Scope isolation — pasta-paul/spark-vllm-docker (public, default branch main)
+## 3. Scope isolation — pasta-paul/spark-vllm-docker (public, default branch main; NOTE: it is a FORK of an upstream project — still owned by pasta-paul, which is what the steer required)
 
 - GET repo: `{"full_name": "pasta-paul/spark-vllm-docker", "default_branch": "main", "private": false}`
 - main sha: `6430ce19343e5c406a3b9c65d2fc8a9f4bc672ba`
