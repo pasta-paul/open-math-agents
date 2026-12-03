@@ -2,7 +2,7 @@
 
 ## ESCALATION FILED
 - **Issue #186851** on lefttosolve2/open-math-agents: `ATTEMPT1_OK: HTTP 201 issue #186851 https://github.com/lefttosolve2/open-math-agents/issues/186851` (REST issues endpoint, attempt 1 of cap 3). Body carries: request-id `B5EA:2640E5:440222:D319EE:6B1137E9`, the 201-vs-502 isolation pair (PR #1 on pasta-paul/spark-vllm-docker vs 502 here, same token/minute), capture-doc pointer (branch `digby/session-6432a5dc` @ `22023fec4`, file `.digby/firing22-capture.md`), and BOTH READY head refs (`oma/batch-20261203-074836-0eca` @ `128da070a` R2; `oma/opg-seymours-r3` @ `a2a72302a1` R3). Ask: why do pasta-paul's POST /pulls creates 502 while others succeed; can a maintainer open the two PRs.
-- Body source: `scratch/issue-body-firing23.md` (2338 bytes, committed with this state file).
+- Body source: `scratch/issue-body-firing23.md` (2356 bytes, committed with this state file).
 
 ## CREATE RETRY (cap 1)
 - `pull request create failed: HTTP 502: 502 Bad Gateway (https://api.github.com/graphql)`, CREATE_EXIT: 1 — fault STILL LIVE at ~12:58Z, ~15 h after first seen.
