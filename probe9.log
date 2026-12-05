@@ -1,0 +1,10 @@
+OMAProbe.lean:20:100: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+OMAProbe.lean:31:35: error: don't know how to synthesize placeholder for argument `right`
+context:
+a b : Fin 50
+h : a ≠ b ∧ hsAdjB a b = true
+⊢ hsAdjB b a = true

@@ -1,0 +1,144 @@
+OMAProbe.lean:13:36: error: Application type mismatch: The argument
+  h.right.right
+has type
+  a < b
+but is expected to have type
+  b ≠ a
+in the application
+  And.intro h.right.right
+OMAProbe.lean:19:8: error: invalid `▸` notation, expected result type of cast is 
+  False
+however, the equality 
+  Eq.symm ht.card_eq
+of type 
+  3 = t.card
+does not contain the expected result type on either the left or the right hand side
+OMAProbe.lean:28:26: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?Mᴴ ?j ?i
+in the target expression
+  Aᴴ = A
+
+A : Matrix (Fin 3) (Fin 3) ℝ
+h : ∀ (i j : Fin 3), A i j = A j i
+⊢ Aᴴ = A
+OMAProbe.lean:57:8: error: typeclass instance problem is stuck
+  SubtractionCommMonoid ?m.34
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `SubtractionCommMonoid` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+OMAProbe.lean:74:37: error: unsolved goals
+X : Matrix (Fin 3) (Fin 3) ℝ
+hX : X.PosSemidef
+i j : Fin 3
+hij : i ≠ j
+h1 : 0 ≤ star (Pi.single i 1 + Pi.single j 1) ⬝ᵥ X *ᵥ (Pi.single i 1 + Pi.single j 1)
+⊢ ∑ x,
+      ((if x = i then 1 else 0) * ∑ x_1, ((X x x_1 * if x_1 = i then 1 else 0) + X x x_1 * if x_1 = j then 1 else 0) +
+        (if x = j then 1 else 0) * ∑ x_1, ((X x x_1 * if x_1 = i then 1 else 0) + X x x_1 * if x_1 = j then 1 else 0)) =
+    X i i + X i j * 2 + X j j
+OMAProbe.lean:77:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (Pi.single i 1 + Pi.single j 1) ⬝ᵥ X *ᵥ (Pi.single i 1 + Pi.single j 1)
+in the target expression
+  0 ≤ star (Pi.single i 1 + Pi.single j 1) ⬝ᵥ X *ᵥ (Pi.single i 1 + Pi.single j 1)
+
+X : Matrix (Fin 3) (Fin 3) ℝ
+hX : X.PosSemidef
+i j : Fin 3
+hij : i ≠ j
+h1 : 0 ≤ star (Pi.single i 1 + Pi.single j 1) ⬝ᵥ X *ᵥ (Pi.single i 1 + Pi.single j 1)
+hsplit : (Pi.single i 1 + Pi.single j 1) ⬝ᵥ X *ᵥ (Pi.single i 1 + Pi.single j 1) = X i i + 2 * X i j + X j j
+⊢ 0 ≤ X i i + 2 * X i j + X j j
+OMAProbe.lean:75:54: warning: This simp argument is unused:
+  hij
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [dotProduct, Matrix.mulVec, Pi.single_apply]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+OMAProbe.lean:83:2: error: `simp` made no progress
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  function expected
+    X i
+OMAProbe.lean:97:12: warning: Variable name `i` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _i
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+OMAProbe.lean:99:8: warning: This simp argument is unused:
+  Matrix.one_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+OMAProbe.lean:104:30: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HAdd (Matrix (Fin 3) (Fin 3) ℝ) ℝ (Matrix (Fin 3) (Fin 3) ℝ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+OMAProbe.lean:104:71: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HSMul ℕ (Matrix (Fin 3) (Fin 3) ℝ) ℝ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+OMAProbe.lean:105:34: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HAdd (Matrix (Fin 3) (Fin 3) ℝ) ℝ (Matrix (Fin 3) (Fin 3) ℝ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+OMAProbe.lean:105:75: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  HSMul ℕ (Matrix (Fin 3) (Fin 3) ℝ) ℝ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+OMAProbe.lean:106:57: error: unsolved goals
+v : Fin 3 → ℝ
+A : Matrix (Fin 3) (Fin 3) ℝ
+hA : ∀ (x : Fin 3 → ℝ), x ⬝ᵥ A *ᵥ x ≥ -3 * x ⬝ᵥ x
+⊢ v ⬝ᵥ (1 + (3 • A)⁻¹) *ᵥ v = v ⬝ᵥ v + v ⬝ᵥ A *ᵥ v * (1 / 3)
+OMAProbe.lean:109:6: error(lean.unknownIdentifier): Unknown identifier `h1`
+OMAProbe.lean:104:87: error: unsolved goals
+case refine_1
+v : Fin 3 → ℝ
+A : Matrix (Fin 3) (Fin 3) ℝ
+hA : ∀ (x : Fin 3 → ℝ), x ⬝ᵥ A *ᵥ x ≥ -3 * x ⬝ᵥ x
+⊢ HSMul ℕ (Matrix (Fin 3) (Fin 3) ℝ) ℝ
+
+case refine_2
+v : Fin 3 → ℝ
+A : Matrix (Fin 3) (Fin 3) ℝ
+hA : ∀ (x : Fin 3 → ℝ), x ⬝ᵥ A *ᵥ x ≥ -3 * x ⬝ᵥ x
+⊢ HAdd (Matrix (Fin 3) (Fin 3) ℝ) ℝ (Matrix (Fin 3) (Fin 3) ℝ)
+
+case refine_3
+v : Fin 3 → ℝ
+A : Matrix (Fin 3) (Fin 3) ℝ
+hA : ∀ (x : Fin 3 → ℝ), x ⬝ᵥ A *ᵥ x ≥ -3 * x ⬝ᵥ x
+h1 : v ⬝ᵥ (1 / 50) • (1 + 1 / 3 • A) *ᵥ v = 1 / 50 * (v ⬝ᵥ v + 1 / 3 * v ⬝ᵥ A *ᵥ v)
+⊢ 0 ≤ v ⬝ᵥ (1 / 50) • (1 + 1 / 3 • A) *ᵥ v
+OMAProbe.lean:107:27: warning: This simp argument is unused:
+  smul_dotProduct
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [dotProduct_smul, dotProduct_add, dotProduct_smul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+OMAProbe.lean:107:44: warning: This simp argument is unused:
+  dotProduct_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [dotProduct_smul, smul_dotProduct, dotProduct_smul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

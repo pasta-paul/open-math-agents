@@ -1,0 +1,19 @@
+OMAProbe.lean:21:2: error: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+OMAProbe.lean:25:2: error: Expected type must not contain free variables
+  (∑ v, if hsAdjB u v = true then 1 else 0) = 7
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+OMAProbe.lean:30:35: error: don't know how to synthesize placeholder for argument `right`
+context:
+a b : Fin 50
+h : a ≠ b ∧ hsAdjB a b = true
+⊢ hsAdjB b a = true
+OMAProbe.lean:37:33: warning: This simp argument is unused:
+  hsAdjB
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

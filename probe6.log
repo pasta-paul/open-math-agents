@@ -1,0 +1,37 @@
+OMAProbe.lean:9:34: error: Tactic `decide` failed for proposition
+  1 + 1 = 2
+because its `Decidable` instance
+  (1 + 1).decidableEq 2
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `Classical.propDecidable`, `LinearOrder.toDecidableEq`, and `Real.decidableEq`, reduction got stuck at the `Decidable` instance
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+OMAProbe.lean:10:40: error: Tactic `decide` failed for proposition
+  1 / 50 * 50 = 1
+because its `Decidable` instance
+  (1 / 50 * 50).decidableEq 1
+did not reduce to `isTrue` or `isFalse`.
+
+After unfolding the instances `Classical.propDecidable`, `LinearOrder.toDecidableEq`, and `Real.decidableEq`, reduction got stuck at the `Decidable` instance
+  Classical.choice ⋯
+
+Hint: Reduction got stuck on `Classical.choice`, which indicates that a `Decidable` instance is defined using classical reasoning, proving an instance exists rather than giving a concrete construction. The `decide` tactic works by evaluating a decision procedure via reduction, and it cannot make progress with such instances. This can occur due to the `open scoped Classical` command, which enables the instance `Classical.propDecidable`.
+OMAProbe.lean:25:2: error: failed to synthesize
+  Decidable (∀ (a b c : Fin 50), a ≠ b → b ≠ c → a ≠ c → hsAdj a b → hsAdj b c → hsAdj a c → False)
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+OMAProbe.lean:28:25: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (hsAdj 0 v)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+OMAProbe.lean:34:35: error: don't know how to synthesize placeholder for argument `right`
+context:
+a b : Fin 50
+h : a ≠ b ∧ hsAdj a b
+⊢ hsAdj b a
+OMAProbe.lean:39:9: error: Invalid `⟨...⟩` notation: The expected type `hsGraph.1 b a` is not an inductive type
+
+Note: This notation can only be used when the expected type is an inductive type with a single constructor
+OMAProbe.lean:40:2: error: No goals to be solved

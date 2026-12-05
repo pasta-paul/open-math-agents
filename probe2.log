@@ -1,0 +1,95 @@
+OMAProbe.lean:14:10: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+⊢ Std.Symm fun u v => u ≠ v ∧ probeAdj u v
+OMAProbe.lean:18:10: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+⊢ Std.Irrefl fun u v => u ≠ v ∧ probeAdj u v
+OMAProbe.lean:24:20: error(lean.invalidField): Invalid field `card_eq`: The environment does not contain `Function.card_eq`, so it is not possible to project the field `card_eq` from an expression
+  ht.isClique
+of type
+  ∀ ⦃x : ℕ⦄, x ∈ ↑t → ∀ ⦃y : ℕ⦄, y ∈ ↑t → x ≠ y → probeGraph.Adj x y
+OMAProbe.lean:40:91: error: unsolved goals
+A : Matrix (Fin 3) (Fin 3) ℝ
+⊢ (fun x => 1) ᵥ* A = fun i => ∑ j, A i j
+OMAProbe.lean:41:33: warning: This simp argument is unused:
+  Matrix.mulVec
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Matrix.mulVec_transpose, dotProduct]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+OMAProbe.lean:41:48: warning: This simp argument is unused:
+  dotProduct
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Matrix.mulVec_transpose, Matrix.mulVec]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+OMAProbe.lean:45:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?v ⬝ᵥ ?x • ?w
+in the target expression
+  c • v ⬝ᵥ v = c * v ⬝ᵥ v
+
+v : Fin 3 → ℝ
+c : ℝ
+⊢ c • v ⬝ᵥ v = c * v ⬝ᵥ v
+OMAProbe.lean:48:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?x • ?v ⬝ᵥ ?w
+in the target expression
+  v ⬝ᵥ c • v = c * v ⬝ᵥ v
+
+v : Fin 3 → ℝ
+c : ℝ
+⊢ v ⬝ᵥ c • v = c * v ⬝ᵥ v
+OMAProbe.lean:51:64: error: Type mismatch
+  dotProduct_add ?m.35 ?m.36 ?m.37
+has type
+  ?m.35 ⬝ᵥ (?m.36 + ?m.37) = ?m.35 ⬝ᵥ ?m.36 + ?m.35 ⬝ᵥ ?m.37
+but is expected to have type
+  (v + w) ⬝ᵥ u = v ⬝ᵥ u + w ⬝ᵥ u
+OMAProbe.lean:52:11: warning: Variable name `w` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _w
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+OMAProbe.lean:55:20: error(lean.unknownIdentifier): Unknown constant `Real.sum_pow_two`
+OMAProbe.lean:54:51: error: unsolved goals
+v : Fin 3 → ℝ
+⊢ ∑ i, v i * v i = ∑ i, v i ^ 2
+OMAProbe.lean:60:80: error: unsolved goals
+A : Matrix (Fin 3) (Fin 3) ℝ
+c : ℝ
+⊢ c • A.trace = c * A.trace
+OMAProbe.lean:67:8: error: typeclass instance problem is stuck
+  SubtractionCommMonoid ?m.34
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `SubtractionCommMonoid` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+OMAProbe.lean:77:52: warning: This simp argument is unused:
+  Finset.sum_ite_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [dotProduct, Matrix.mulVec, Pi.single_apply]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+OMAProbe.lean:80:12: warning: Variable name `i` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _i
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+OMAProbe.lean:82:8: warning: This simp argument is unused:
+  Matrix.one_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+OMAProbe.lean:87:2: error: `simp` made no progress
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  function expected
+    X i

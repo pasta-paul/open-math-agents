@@ -1,0 +1,6 @@
+OMAProbe.lean:21:2: error: `simp` made no progress
+OMAProbe.lean:66:35: error: don't know how to synthesize placeholder for argument `right`
+context:
+a b : Fin 50
+h : a ≠ b ∧ hsAdjB a b = true
+⊢ hsAdjB b a = true

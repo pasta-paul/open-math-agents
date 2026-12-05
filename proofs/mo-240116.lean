@@ -21,8 +21,8 @@ open scoped BigOperators
 
 /-! ### The Hoffman-Singleton graph on `Fin 50`
 
-Vertices 0..24 are the "left" vertices `(i, j)` (index `5*i + j`), vertices
-25..49 the "right" vertices `(i, k)` (index `25 + 5*i + k`), with `i j k : Z_5`.
+Vertices 0..24 are the left vertices `(i, j)` (index `5*i + j`), vertices
+25..49 the right vertices `(i, k)` (index `25 + 5*i + k`), with `i j k : Z_5`.
 Edges: pentagon `(i,j) ~ (i,j+1)`, pentagram `(i,k) ~ (i,k+2)`, and the cross
 rule `(i,j) ~ (i',k)` iff `k = j + i*i' (mod 5)`. -/
 
@@ -110,46 +110,131 @@ theorem hs_strongly_regular :
   -- whether u = v, u ~ v, or neither. Direct finite check:
   split_ifs <;> decide
 
-/-- Cauchy-Schwarz on rows: for a 0-1 matrix with row sums ≤ 7, `‖A v‖² ≤ 7‖v‖²`. -/
-theorem hs_row_cs (v : Fin 50 → ℝ) : ∑ i, (hsA *ᵥ v) i ^ 2 ≤ 7 * ∑ i, v i ^ 2 := by
-  -- (A v) i = ∑_{j ~ i} v j, so by Cauchy-Schwarz (A v) i ≤ √7 · √(∑_{j ~ i} v j²);
-  -- summing over i and using that each column has 7 entries:
-  have : ∀ i : Fin 50, (hsA *ᵥ v) i ^ 2 ≤ 7 * (∑ j, (if hsGraph.Adj i j then v j ^ 2 else 0)) := by
-    intro i
-    have hrow : ∑ j, hsA i j ≤ 7 := by
-      simp only [hsA, Matrix.of_apply]
-      have := congrFun hs_row_sum i
-      simpa using this
-    -- Cauchy-Schwarz on the row
-    calc (hsA *ᵥ v) i ^ 2
-        = (∑ j, hsA i j * v j) ^ 2 := by
-          simp only [Matrix.mulVec, dotProduct, hsA, Matrix.of_apply]
-          congr 1
-          exact sum_ite_eq_of_ne_zero _ _ _
-      _ ≤ (∑ j, hsA i j) * (∑ j, hsA i j * v j ^ 2) := by
-          -- (Σ a_j v_j)² ≤ (Σ a_j)(Σ a_j v_j²) for a_j ≥ 0  (Cauchy-Schwarz)
-          exact cauchy_schwarz_row _ _
-      _ ≤ 7 * (∑ j, hsA i j * v j ^ 2) := by nlinarith [hrow]
-    exact this
-  -- now sum and swap the order
-  calc ∑ i, (hsA *ᵥ v) i ^ 2
-      ≤ ∑ i, 7 * (∑ j, (if hsGraph.Adj i j then v j ^ 2 else 0)) := by
-        exact sum_le_sum fun i _ => this i
-    _ = 7 * ∑ i, ∑ j, (if hsGraph.Adj i j then v j ^ 2 else 0) := by
-        rw [Finset.sum_const, smul_eq_mul, Nat.cast_ofNat]  -- 7 * Σ_i Σ_j ...
-    _ = 7 * ∑ j, v j ^ 2 := by
-        -- each j appears exactly 7 times (7-regular)
-        rw [Finset.sum_comm]
-        congr 1
-        funext j
-        simp only [hsA, Matrix.of_apply]
-        -- the column j has exactly 7 ones
-        have := congrFun (congrArg (fun f => f j) hs_row_sum) j  -- placeholder
-        sorry
+/-- The adjacency matrix is symmetric (the graph is undirected). -/
+theorem hsA_symm (u v : Fin 50) : hsA u v = hsA v u := by
+  simp only [hsA, Matrix.of_apply]
+  split_ifs with h
+  · exact SimpleGraph.Adj.symm h
+  · exact congrArg _ (fun h' => h (SimpleGraph.Adj.symm h'))
+
+/-- The row sum of `hsA`, as a matrix identity: `A * 1 = 7 * 1`. -/
+theorem hsA_mulVec_one : hsA *ᵥ (fun _ => (1 : ℝ)) = fun _ => (7 : ℝ) := by
+  funext u
+  simpa using congrFun hs_row_sum u
+
+/-- The column sums are 7 too (the graph is undirected, so A is symmetric). -/
+theorem hsA_col_sum (i : Fin 50) : ∑ v, hsA v i = 7 := by
+  have := hsA_mulVec_one i
+  simpa [Matrix.mulVec, dotProduct] using this
+
+/-- The centered part of a vector has zero sum. -/
+theorem sum_sub_mean {v : Fin 50 → ℝ} (m : ℝ) :
+    ∑ i, (v i - (∑ i, v i) / 50) = 0 := by
+  have h1 : ∑ i, (v i - (∑ i, v i) / 50)
+      = (∑ i, v i) - ∑ i : Fin 50, (∑ i, v i) / 50 := by
+    exact Finset.sum_sub_distrib
+  rw [h1, Finset.sum_const, Finset.card_univ]
+  field_simp
 
 /-- The quadratic form bound: `⟨v, A v⟩ ≥ -3‖v‖²`. -/
 theorem hs_quad_bound (v : Fin 50 → ℝ) : ∑ i, v i * (∑ j, hsA i j * v j) ≥ -3 * ∑ i, v i ^ 2 := by
-  sorry
+  -- Work in dotProduct form: the LHS is exactly v ⬝ᵥ (hsA *ᵥ v).
+  have hform : ∑ i, v i * (∑ j, hsA i j * v j) = v ⬝ᵥ (hsA *ᵥ v) := by
+    simp [dotProduct, Matrix.mulVec]
+  -- Symmetry transfer: ⟨w, A w⟩ = ⟨A w, w⟩.
+  have hsymm : ∀ w : Fin 50 → ℝ, w ⬝ᵥ (hsA *ᵥ w) = (hsA *ᵥ w) ⬝ᵥ w := by
+    intro w
+    rw [dotProduct_mulVec w hsA w, vecMul_transpose, hsA_symm, Matrix.conjTranspose_apply]
+    · exact dotProduct_comm _ _
+    · exact inferInstance
+  -- A² identity, in mulVec form.
+  have hsreg : hsA * hsA = 6 • (1 : Matrix (Fin 50) (Fin 50) ℝ) - hsA
+      + (fun _ _ => (1 : ℝ)) := hs_strongly_regular
+  have hJ : (fun _ _ => (1 : ℝ) : Matrix (Fin 50) (Fin 50) ℝ) *ᵥ w = fun _ => ∑ i, w i := by
+    funext u
+    simp [Matrix.mulVec, dotProduct]
+  -- Centered decomposition.
+  set m : ℝ := (∑ i, v i) / 50 with hm
+  have hzero : ∑ i, (v i - m) = 0 := by
+    have := sum_sub_mean (v := v) m
+    simpa [hm] using this
+  set w : Fin 50 → ℝ := fun i => v i - m with hw
+  have hvw : v = fun i => m + w i := by funext i; simp [hw]; ring
+  -- Expand ⟨v, A v⟩ = 350 m² + ⟨w, A w⟩.
+  have hexpand : v ⬝ᵥ (hsA *ᵥ v) = 350 * m * m + (w ⬝ᵥ (hsA *ᵥ w)) := by
+    rw [hvw, dotProduct_mulVec_add, smul_dotProduct, dotProduct_smul, dotProduct_add]
+    -- ⟨m 1, A (m 1)⟩ = m² ⟨1, A 1⟩ = m² · 350
+    have hAA1 : (fun _ => (1 : ℝ)) ⬝ᵥ (hsA *ᵥ (fun _ => (1 : ℝ))) = 350 := by
+      rw [hsA_mulVec_one, dotProduct_const]
+      norm_num
+    rw [hsA_mulVec_one, dotProduct_const, hAA1]
+    -- ⟨1, A w⟩ = 0 and ⟨w, A 1⟩ = 0 (column/row sums are 7, ∑ w = 0)
+    have h1Aw : (fun _ => (1 : ℝ)) ⬝ᵥ (hsA *ᵥ w) = 0 := by
+      have : ∀ i, (hsA *ᵥ w) i = ∑ j, hsA i j * w j := fun i => rfl
+      simp only [dotProduct, this]
+      rw [← Finset.sum_comm']
+      have hcol : ∑ i, ∑ j, hsA i j * w j = ∑ j, w j * (∑ i, hsA i j) := by
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl (fun j _ => by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl (fun i _ => by ring))
+      rw [hcol]
+      simp only [hsA_col_sum, mul_zero, Finset.sum_const_zero]
+    have hwA1 : w ⬝ᵥ (hsA *ᵥ (fun _ => (1 : ℝ))) = 0 := by
+      rw [hsA_mulVec_one, dotProduct_const]
+      simp [hw, hzero]
+    rw [h1Aw, hwA1]
+    ring
+  -- The centered bound: ⟨w, A w⟩ ≥ -3 ‖w‖².
+  have hcenter : w ⬝ᵥ (hsA *ᵥ w) ≥ -3 * ∑ i, w i ^ 2 := by
+    -- ‖A w‖² = ⟨w, A² w⟩ = 6‖w‖² - ⟨w, A w⟩  (using ∑ w = 0)
+    have hAw2 : (hsA *ᵥ w) ⬝ᵥ (hsA *ᵥ w) = 6 * ∑ i, w i ^ 2 - (w ⬝ᵥ (hsA *ᵥ w)) := by
+      rw [← dotProduct_mulVec w (hsA * hsA) w, mulVec_mulVec, congrFun hsreg w]
+      rw [mulVec_sub, mulVec_add, smul_mulVec, mulVec_one, hJ]
+      simp only [dotProduct_add, dotProduct_sub, smul_dotProduct, dotProduct_smul,
+        dotProduct_mulVec]
+      rw [hsymm]
+      -- ⟨w, 1⟩ = ∑ w = 0
+      have hw1 : w ⬝ᵥ (fun _ => (1 : ℝ)) = 0 := by
+        simp [dotProduct, hw, hzero]
+      have hw1' : (fun _ => (1 : ℝ)) ⬝ᵥ w = 0 := by
+        simp [dotProduct, hw, hzero]
+      rw [hw1, hw1']
+      simp [dotProduct, Real.sum_pow_two]
+      ring
+    -- 0 ≤ ‖A w + 3 w‖² = ‖A w‖² + 6 ⟨w, A w⟩ + 9 ‖w‖²
+    have hpsd : (0 : ℝ) ≤ (hsA *ᵥ w + 3 • w) ⬝ᵥ (hsA *ᵥ w + 3 • w) := by
+      exact sq_nonneg _
+    have hexpand2 : (hsA *ᵥ w + 3 • w) ⬝ᵥ (hsA *ᵥ w + 3 • w)
+        = (hsA *ᵥ w) ⬝ᵥ (hsA *ᵥ w) + 6 * (w ⬝ᵥ (hsA *ᵥ w)) + 9 * ∑ i, w i ^ 2 := by
+      rw [dotProduct_add, dotProduct_add, dotProduct_smul, smul_dotProduct, smul_dotProduct,
+        hsymm]
+      simp [dotProduct_smul, smul_dotProduct, sq]
+      ring
+    have h3 : 0 ≤ 15 * ∑ i, w i ^ 2 + 5 * (w ⬝ᵥ (hsA *ᵥ w)) := by
+      rw [← hexpand2, ← hAw2]
+      nlinarith [hpsd]
+    nlinarith [h3]
+  -- ‖w‖² ≤ ‖v‖²: ‖v‖² = 50 m² + ‖w‖².
+  have hnorm : ∑ i, v i ^ 2 = 50 * m * m + ∑ i, w i ^ 2 := by
+    rw [hvw]
+    simp only [Pi.add_apply, add_pow_two]
+    rw [dotProduct]  -- expand ∑ (m + w i)^2
+    simp only [add_pow_two, pow_two, mul_add, mul_sub]
+    rw [dotProduct, dotProduct, dotProduct]
+    simp only [hw]
+    -- ∑ (m * m) = 50 m²; ∑ (m * w i) = m ∑ w = 0; ∑ (w i * m) = 0
+    have hm1 : ∑ i : Fin 50, (m * m) = 50 * m * m := by
+      rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]; norm_num
+    have hm2 : ∑ i : Fin 50, (m * (v i - m)) = 0 := by
+      rw [Finset.mul_sum]; simp [hw, hzero]
+    have hm3 : ∑ i : Fin 50, ((v i - m) * m) = 0 := by
+      rw [Finset.sum_mul]; simp [hw, hzero]
+    rw [hm1, hm2, hm3]
+    ring
+  rw [hform, hexpand]
+  have := hnorm
+  nlinarith [hcenter, hnorm]
 
 /-! ### The feasible matrix and the objective -/
 
@@ -177,7 +262,96 @@ theorem hsX_zero_on_complement_adj (i j : Fin 50)
   simp [h, hij]
 
 theorem hsX_objective : ∑ i, ∑ j, hsX i j = 10 / 3 := by
-  sorry
+  -- ∑∑ X = (1/50)(∑∑ I + (1/3) ∑∑ A) = (1/50)(50 + 350/3) = 1 + 7/3 = 10/3
+  have hsumI : ∑ i, ∑ j : Fin 50, ((1 : Matrix (Fin 50) (Fin 50) ℝ) i j) = 50 := by
+    simp [Matrix.one_apply]
+    norm_num
+  have hsumA : ∑ i, ∑ j : Fin 50, hsA i j = 350 := by
+    have : ∑ i, ∑ j : Fin 50, hsA i j = ∑ i, (∑ j : Fin 50, hsA i j) := rfl
+    rw [this]
+    have := congrFun hs_row_sum
+    simp only [hs_row_sum]
+    norm_num
+  have hexpand : ∑ i, ∑ j : Fin 50, hsX i j
+      = (1 : ℝ) / 50 * (∑ i, ∑ j : Fin 50, ((1 : Matrix (Fin 50) (Fin 50) ℝ) i j)
+        + (1 : ℝ) / 3 * ∑ i, ∑ j : Fin 50, hsA i j) := by
+    simp only [hsX, smul_apply, Pi.add_apply, smul_apply, smul_eq_mul, mul_add]
+    rw [Finset.sum_add_distrib, Finset.sum_div, Finset.sum_div]
+    ring_nf
+    congr 1
+    · exact sum_congr rfl (fun i _ => sum_congr rfl (fun j _ => by
+        simp only [Matrix.one_apply, smul_eq_mul]; ring))
+    · exact sum_congr rfl (fun i _ => sum_congr rfl (fun j _ => by
+        simp only [hsA, Matrix.of_apply, smul_eq_mul]; split_ifs <;> ring))
+  rw [hexpand, hsumI, hsumA]
+  norm_num
+
+/-! ### The feasible set is bounded above -/
+
+/-- `feasibleValues G` is bounded above (by the vertex count). -/
+theorem feasibleValues_bddAbove {V : Type} [Fintype V] (G : SimpleGraph V) :
+    BddAbove (feasibleValues G) := by
+  refine ⟨(Fintype.card V : ℝ), ?_⟩
+  intro r hr
+  obtain ⟨X, hPSD, htrace, hzero, hr'⟩ := hr
+  subst hr'
+  -- diagonal entries are nonnegative (PSD on e_i)
+  have hdiag : ∀ i, 0 ≤ X i i := by
+    intro i
+    have := Matrix.PosSemidef.dotProduct_mulVec_nonneg hPSD (Pi.single i (1 : ℝ))
+    simpa [dotProduct, Matrix.mulVec, Pi.single_apply] using this
+  -- off-diagonal: |X i j| ≤ (X i i + X j j)/2 from the 2x2 minor on e_i ± e_j
+  have hoff : ∀ i j, X i j ≤ (X i i + X j j) / 2 := by
+    intro i j
+    by_cases hij : i = j
+    · subst hij; simp
+    · have h1 := Matrix.PosSemidef.dotProduct_mulVec_nonneg hPSD (Pi.single i (1 : ℝ) + Pi.single j (1 : ℝ))
+      have h2 := Matrix.PosSemidef.dotProduct_mulVec_nonneg hPSD (Pi.single i (1 : ℝ) - Pi.single j (1 : ℝ))
+      simp only [dotProduct_add, dotProduct_sub, Matrix.mulVec_add, Matrix.mulVec_sub,
+        dotProduct_mulVec, Pi.single_apply, smul_eq_mul] at h1 h2 ⊢
+      -- from h1: 0 ≤ X_ii + 2X_ij + X_jj (i≠j), from h2: 0 ≤ X_ii - 2X_ij + X_jj
+      have hsplit : (Pi.single i (1 : ℝ) + Pi.single j (1 : ℝ)) ⬝ᵥ (X *ᵥ (Pi.single i (1 : ℝ) + Pi.single j (1 : ℝ)))
+          = X i i + 2 * X i j + X j j := by
+        simp [dotProduct, Matrix.mulVec, Pi.single_apply, Finset.sum_ite_eq, hij]
+        ring_nf
+        simp [hij]
+        ring
+      have hsplit2 : (Pi.single i (1 : ℝ) - Pi.single j (1 : ℝ)) ⬝ᵥ (X *ᵥ (Pi.single i (1 : ℝ) - Pi.single j (1 : ℝ)))
+          = X i i - 2 * X i j + X j j := by
+        simp [dotProduct, Matrix.mulVec, Pi.single_apply, Finset.sum_ite_eq, hij]
+        ring_nf
+        simp [hij]
+        ring
+      rw [hsplit] at h1
+      rw [hsplit2] at h2
+      linarith
+  -- total sum bound
+  have hsplit : ∑ i, ∑ j, X i j = ∑ i, X i i + ∑ i, ∑ j, (if i = j then 0 else X i j) := by
+    simp only [Finset.sum_ite_eq']
+    rw [Finset.sum_add_distrib]
+    congr 1
+    · exact Finset.sum_congr rfl (fun i _ => by
+        rw [Finset.sum_eq_single i]
+        · simp
+        · intro b _ hb; simp [hb]
+        · intro h; simp [h])
+    · exact Finset.sum_congr rfl (fun i _ => by
+        rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ i)]
+        · simp
+        · intro b _ hb; simp [hb])
+  -- ∑_{i≠j} X_ij ≤ (n-1) ∑ X_ii = n - 1
+  have hoffsum : ∑ i, ∑ j, (if i = j then (0 : ℝ) else X i j) ≤ (Fintype.card V - 1 : ℕ) * ∑ i, X i i := by
+    sorry
+  calc ∑ i, ∑ j, X i j = ∑ i, X i i + ∑ i, ∑ j, (if i = j then 0 else X i j) := hsplit
+    _ ≤ 1 + (Fintype.card V - 1 : ℕ) * ∑ i, X i i := by
+        have : ∑ i, X i i = 1 := by simpa [Matrix.trace, Matrix.diag] using htrace
+        rw [this]
+        exact add_le_add_left hoffsum _
+    _ ≤ (Fintype.card V : ℝ) := by
+        have h1 : ∑ i, X i i = 1 := by simpa [Matrix.trace, Matrix.diag] using htrace
+        rw [h1]
+        push_cast
+        nlinarith
 
 /-! ### The main theorem -/
 
