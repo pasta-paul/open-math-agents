@@ -1,0 +1,11 @@
+# Firing 30 state (2026-12-05T13:02Z)
+- THE BAR: merged count 3 (was 2). PR #172330 (oeis-a251411.R1) ACCEPTED "merged and credited" at 2026-12-05T02:29:18Z (pending asOf 2026-12-05T06:14:05.299Z).
+- Probes: SEARCH total_count 5 (193100/190990 open; 172330/171126/171124 closed, merged_at null); open-rejections total:0.
+- Submission unit IN PROGRESS: mo-240116 (MathOverflow 240116, priority (b) — unfiled kernel-claimed reduction).
+  - Draw 1 oeis-a366417 = DUP (PR #177700 open, author Ogannesson, covers the exact file — verified fresh: state:"open", merged_at:null). Skipped per dup rule.
+  - Draw 2 arxiv-2409.06655 = CHECKER lease (not a filing role). Sticky.
+  - mo-240116: branch oma/statements-mo-240116 @ 7ba12976f had NO pasta-paul PR (search total_count 0) and NO merge base with main (diverged history). Rebuilt fresh: branch oma/statements-mo-240116-pasta-paul from origin/main, cherry-pick 7ba12976f (diff = exactly proofs/mo-240116.lean +10 lines; statements/mo-240116.lean already on main with identical blob ca62ac0ab).
+  - CRITICAL FINDING: the old hsAdj was WRONG (deg 11, 150 triangles — not HS). Worker 2 verified the correct construction (deg 7, 0 triangles, SR(50,7,0,1)) and rewrote it (Bool-valued hsAdjB, case-split triangle-freeness).
+  - STAGED at commit 683614f4f (pushed, ls-remote-confirmed): corrected hsAdjB + pinned-API map + probe logs; 6 sorry placeholders remain (hs_quad_bound, hsX_posSemidef, hsX_trace, hsX_objective, feasibleValues_bddAbove, solution'). The math route is fully derived and documented in the worker brief.
+- NEXT FIRING: compile the staged rewrite (bash .compile.sh in /tmp/mo-wt — minutes each, batch fixes), close the 6 sorries, run check.sh (verdict must be "accepted"), commit + push + PR create (cap 3). The branch is READY on the remote; do not rebuild.
+- KEY LEARNINGS: pinned Mathlib SimpleGraph fields are Adj/symm (Std.Symm)/loopless (Std.Irrefl); decide cannot prove Real literal arithmetic; Finset.sum_sub_distrib DOES exist; dotProduct_add/add_dotProduct argument order swapped vs old file.
