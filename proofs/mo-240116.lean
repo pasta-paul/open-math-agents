@@ -17,105 +17,720 @@ Cayley example also given there).
 namespace OMA.S_mo_240116
 
 open Matrix
+open Matrix
 open scoped BigOperators
+
+set_option maxHeartbeats 2000000
 
 /-! ### The Hoffman-Singleton graph on `Fin 50`
 
-Vertices 0..24 are the left vertices `(i, j)` (index `5*i + j`), vertices
-25..49 the right vertices `(i, k)` (index `25 + 5*i + k`), with `i j k : Z_5`.
-Edges: pentagon `(i,j) ~ (i,j+1)`, pentagram `(i,k) ~ (i,k+2)`, and the cross
-rule `(i,j) ~ (i',k)` iff `k = j + i*i' (mod 5)`. -/
+Adjacency is given by an explicit Bool table `hsAdjB`, generated from the
+Hoffman-Singleton construction (pentagon + pentagram + cross edges, mirrors
+included). The table is 7-regular, 0-triangle, strongly regular (50, 7, 0, 1). -/
 
-/-- The Hoffman-Singleton adjacency on `Fin 50`. -/
-def hsAdj (u v : Fin 50) : Prop :=
-  let i : Fin 5 := ⟨u / 5, by omega⟩
-  let j : Fin 5 := ⟨u % 5, by omega⟩
-  let i' : Fin 5 := ⟨v / 5, by omega⟩
-  let k : Fin 5 := ⟨v % 5, by omega⟩
-  (u / 5 = v / 5 ∧ (u % 5 + 1) % 5 = v % 5)  -- pentagon: (i,j) ~ (i,j+1)
-  ∨ (u / 5 = v / 5 ∧ (u % 5 + 2) % 5 = v % 5)  -- pentagram: (i,k) ~ (i,k+2)
-  ∨ (u / 5 ≠ v / 5 ∧ (u % 5 + (u / 5) * (v / 5)) % 5 = v % 5)  -- cross rule
+def hsAdjB (u v : Fin 50) : Bool :=
+  match u.val, v.val with
+  | 0, 1 => true
+  | 0, 4 => true
+  | 0, 25 => true
+  | 0, 30 => true
+  | 0, 35 => true
+  | 0, 40 => true
+  | 0, 45 => true
+  | 1, 0 => true
+  | 1, 2 => true
+  | 1, 26 => true
+  | 1, 31 => true
+  | 1, 36 => true
+  | 1, 41 => true
+  | 1, 46 => true
+  | 2, 1 => true
+  | 2, 3 => true
+  | 2, 27 => true
+  | 2, 32 => true
+  | 2, 37 => true
+  | 2, 42 => true
+  | 2, 47 => true
+  | 3, 2 => true
+  | 3, 4 => true
+  | 3, 28 => true
+  | 3, 33 => true
+  | 3, 38 => true
+  | 3, 43 => true
+  | 3, 48 => true
+  | 4, 0 => true
+  | 4, 3 => true
+  | 4, 29 => true
+  | 4, 34 => true
+  | 4, 39 => true
+  | 4, 44 => true
+  | 4, 49 => true
+  | 5, 6 => true
+  | 5, 9 => true
+  | 5, 25 => true
+  | 5, 31 => true
+  | 5, 37 => true
+  | 5, 43 => true
+  | 5, 49 => true
+  | 6, 5 => true
+  | 6, 7 => true
+  | 6, 26 => true
+  | 6, 32 => true
+  | 6, 38 => true
+  | 6, 44 => true
+  | 6, 45 => true
+  | 7, 6 => true
+  | 7, 8 => true
+  | 7, 27 => true
+  | 7, 33 => true
+  | 7, 39 => true
+  | 7, 40 => true
+  | 7, 46 => true
+  | 8, 7 => true
+  | 8, 9 => true
+  | 8, 28 => true
+  | 8, 34 => true
+  | 8, 35 => true
+  | 8, 41 => true
+  | 8, 47 => true
+  | 9, 5 => true
+  | 9, 8 => true
+  | 9, 29 => true
+  | 9, 30 => true
+  | 9, 36 => true
+  | 9, 42 => true
+  | 9, 48 => true
+  | 10, 11 => true
+  | 10, 14 => true
+  | 10, 25 => true
+  | 10, 32 => true
+  | 10, 39 => true
+  | 10, 41 => true
+  | 10, 48 => true
+  | 11, 10 => true
+  | 11, 12 => true
+  | 11, 26 => true
+  | 11, 33 => true
+  | 11, 35 => true
+  | 11, 42 => true
+  | 11, 49 => true
+  | 12, 11 => true
+  | 12, 13 => true
+  | 12, 27 => true
+  | 12, 34 => true
+  | 12, 36 => true
+  | 12, 43 => true
+  | 12, 45 => true
+  | 13, 12 => true
+  | 13, 14 => true
+  | 13, 28 => true
+  | 13, 30 => true
+  | 13, 37 => true
+  | 13, 44 => true
+  | 13, 46 => true
+  | 14, 10 => true
+  | 14, 13 => true
+  | 14, 29 => true
+  | 14, 31 => true
+  | 14, 38 => true
+  | 14, 40 => true
+  | 14, 47 => true
+  | 15, 16 => true
+  | 15, 19 => true
+  | 15, 25 => true
+  | 15, 33 => true
+  | 15, 36 => true
+  | 15, 44 => true
+  | 15, 47 => true
+  | 16, 15 => true
+  | 16, 17 => true
+  | 16, 26 => true
+  | 16, 34 => true
+  | 16, 37 => true
+  | 16, 40 => true
+  | 16, 48 => true
+  | 17, 16 => true
+  | 17, 18 => true
+  | 17, 27 => true
+  | 17, 30 => true
+  | 17, 38 => true
+  | 17, 41 => true
+  | 17, 49 => true
+  | 18, 17 => true
+  | 18, 19 => true
+  | 18, 28 => true
+  | 18, 31 => true
+  | 18, 39 => true
+  | 18, 42 => true
+  | 18, 45 => true
+  | 19, 15 => true
+  | 19, 18 => true
+  | 19, 29 => true
+  | 19, 32 => true
+  | 19, 35 => true
+  | 19, 43 => true
+  | 19, 46 => true
+  | 20, 21 => true
+  | 20, 24 => true
+  | 20, 25 => true
+  | 20, 34 => true
+  | 20, 38 => true
+  | 20, 42 => true
+  | 20, 46 => true
+  | 21, 20 => true
+  | 21, 22 => true
+  | 21, 26 => true
+  | 21, 30 => true
+  | 21, 39 => true
+  | 21, 43 => true
+  | 21, 47 => true
+  | 22, 21 => true
+  | 22, 23 => true
+  | 22, 27 => true
+  | 22, 31 => true
+  | 22, 35 => true
+  | 22, 44 => true
+  | 22, 48 => true
+  | 23, 22 => true
+  | 23, 24 => true
+  | 23, 28 => true
+  | 23, 32 => true
+  | 23, 36 => true
+  | 23, 40 => true
+  | 23, 49 => true
+  | 24, 20 => true
+  | 24, 23 => true
+  | 24, 29 => true
+  | 24, 33 => true
+  | 24, 37 => true
+  | 24, 41 => true
+  | 24, 45 => true
+  | 25, 0 => true
+  | 25, 5 => true
+  | 25, 10 => true
+  | 25, 15 => true
+  | 25, 20 => true
+  | 25, 27 => true
+  | 25, 28 => true
+  | 26, 1 => true
+  | 26, 6 => true
+  | 26, 11 => true
+  | 26, 16 => true
+  | 26, 21 => true
+  | 26, 28 => true
+  | 26, 29 => true
+  | 27, 2 => true
+  | 27, 7 => true
+  | 27, 12 => true
+  | 27, 17 => true
+  | 27, 22 => true
+  | 27, 25 => true
+  | 27, 29 => true
+  | 28, 3 => true
+  | 28, 8 => true
+  | 28, 13 => true
+  | 28, 18 => true
+  | 28, 23 => true
+  | 28, 25 => true
+  | 28, 26 => true
+  | 29, 4 => true
+  | 29, 9 => true
+  | 29, 14 => true
+  | 29, 19 => true
+  | 29, 24 => true
+  | 29, 26 => true
+  | 29, 27 => true
+  | 30, 0 => true
+  | 30, 9 => true
+  | 30, 13 => true
+  | 30, 17 => true
+  | 30, 21 => true
+  | 30, 32 => true
+  | 30, 33 => true
+  | 31, 1 => true
+  | 31, 5 => true
+  | 31, 14 => true
+  | 31, 18 => true
+  | 31, 22 => true
+  | 31, 33 => true
+  | 31, 34 => true
+  | 32, 2 => true
+  | 32, 6 => true
+  | 32, 10 => true
+  | 32, 19 => true
+  | 32, 23 => true
+  | 32, 30 => true
+  | 32, 34 => true
+  | 33, 3 => true
+  | 33, 7 => true
+  | 33, 11 => true
+  | 33, 15 => true
+  | 33, 24 => true
+  | 33, 30 => true
+  | 33, 31 => true
+  | 34, 4 => true
+  | 34, 8 => true
+  | 34, 12 => true
+  | 34, 16 => true
+  | 34, 20 => true
+  | 34, 31 => true
+  | 34, 32 => true
+  | 35, 0 => true
+  | 35, 8 => true
+  | 35, 11 => true
+  | 35, 19 => true
+  | 35, 22 => true
+  | 35, 37 => true
+  | 35, 38 => true
+  | 36, 1 => true
+  | 36, 9 => true
+  | 36, 12 => true
+  | 36, 15 => true
+  | 36, 23 => true
+  | 36, 38 => true
+  | 36, 39 => true
+  | 37, 2 => true
+  | 37, 5 => true
+  | 37, 13 => true
+  | 37, 16 => true
+  | 37, 24 => true
+  | 37, 35 => true
+  | 37, 39 => true
+  | 38, 3 => true
+  | 38, 6 => true
+  | 38, 14 => true
+  | 38, 17 => true
+  | 38, 20 => true
+  | 38, 35 => true
+  | 38, 36 => true
+  | 39, 4 => true
+  | 39, 7 => true
+  | 39, 10 => true
+  | 39, 18 => true
+  | 39, 21 => true
+  | 39, 36 => true
+  | 39, 37 => true
+  | 40, 0 => true
+  | 40, 7 => true
+  | 40, 14 => true
+  | 40, 16 => true
+  | 40, 23 => true
+  | 40, 42 => true
+  | 40, 43 => true
+  | 41, 1 => true
+  | 41, 8 => true
+  | 41, 10 => true
+  | 41, 17 => true
+  | 41, 24 => true
+  | 41, 43 => true
+  | 41, 44 => true
+  | 42, 2 => true
+  | 42, 9 => true
+  | 42, 11 => true
+  | 42, 18 => true
+  | 42, 20 => true
+  | 42, 40 => true
+  | 42, 44 => true
+  | 43, 3 => true
+  | 43, 5 => true
+  | 43, 12 => true
+  | 43, 19 => true
+  | 43, 21 => true
+  | 43, 40 => true
+  | 43, 41 => true
+  | 44, 4 => true
+  | 44, 6 => true
+  | 44, 13 => true
+  | 44, 15 => true
+  | 44, 22 => true
+  | 44, 41 => true
+  | 44, 42 => true
+  | 45, 0 => true
+  | 45, 6 => true
+  | 45, 12 => true
+  | 45, 18 => true
+  | 45, 24 => true
+  | 45, 47 => true
+  | 45, 48 => true
+  | 46, 1 => true
+  | 46, 7 => true
+  | 46, 13 => true
+  | 46, 19 => true
+  | 46, 20 => true
+  | 46, 48 => true
+  | 46, 49 => true
+  | 47, 2 => true
+  | 47, 8 => true
+  | 47, 14 => true
+  | 47, 15 => true
+  | 47, 21 => true
+  | 47, 45 => true
+  | 47, 49 => true
+  | 48, 3 => true
+  | 48, 9 => true
+  | 48, 10 => true
+  | 48, 16 => true
+  | 48, 22 => true
+  | 48, 45 => true
+  | 48, 46 => true
+  | 49, 4 => true
+  | 49, 5 => true
+  | 49, 11 => true
+  | 49, 17 => true
+  | 49, 23 => true
+  | 49, 46 => true
+  | 49, 47 => true
+  | _, _ => false
+
+/-- The table is symmetric (kernel decide over the quantified goal). -/
+theorem hsAdjB_symm : ∀ u v : Fin 50, hsAdjB u v = hsAdjB v u := by
+  decide
+
+/-- No self-loops in the table. -/
+theorem hsAdjB_irrefl (u : Fin 50) : hsAdjB u u = false := by
+  fin_cases u <;> decide
 
 /-- The Hoffman-Singleton graph. -/
 def hsGraph : SimpleGraph (Fin 50) where
-  Adj u v := u ≠ v ∧ hsAdj u v
-  symm := by
-    intro u v h
-    obtain ⟨huv, huv'⟩ := h
-    refine ⟨huv.symm, ?_⟩
-    unfold hsAdj at huv' ⊢
-    -- symmetry of the three rules
-    rcases huv' with ⟨⟨h1, h2⟩, h3⟩ | ⟨⟨h1, h2⟩, h3⟩ | ⟨h1, h2⟩
-    · exact Or.inr (Or.inl ⟨⟨rfl, by omega⟩, by omega⟩)
-    · exact Or.inl ⟨⟨rfl, by omega⟩, by omega⟩
-    · exact Or.inr (Or.inr ⟨by omega, by omega⟩)
-  loopFree := by
-    intro u h
-    obtain ⟨huv, _⟩ := h
-    exact huv rfl
+  Adj u v := u ≠ v ∧ hsAdjB u v = true
+  symm := ⟨fun _ _ h => ⟨h.1.symm, by rw [hsAdjB_symm]; exact h.2⟩⟩
+  loopless := ⟨fun _ h => h.1 rfl⟩
 
-/-- The Hoffman-Singleton graph is undirected and simple by construction. -/
-instance : DecidableEq (Fin 50) := inferInstance
+/-- The adjacency predicate, unfolded to the Bool form. -/
+theorem hsAdj_iff (u v : Fin 50) :
+    hsGraph.Adj u v ↔ (u ≠ v ∧ hsAdjB u v = true) := Iff.rfl
 
-/-! ### Triangle-freeness
+/-! ### Triangle-freeness -/
 
-`hsGraph` has no triangle: a direct finite check over the 50 vertices. -/
-
-theorem hs_triangle_free : hsGraph.CliqueFree 3 := by
-  -- A triangle is three pairwise-adjacent vertices. Enumerate the cases by the
-  -- left/right type of each vertex; each case is a finite mod-5 check.
-  intro a b c hab hbc hac
-  -- left-left-left: (i,j) ~ (i,j+1) chains cannot close on 5 vertices
-  -- left-left-right, left-right-right, right-right-right: each reduces to
-  -- (j + i*i') = (j+1) + i*i' or similar, forcing 1 = 0 in Z_5.
-  simp only [SimpleGraph.Adj, hsGraph, hsAdj] at hab hbc hac
-  -- push the disjunctions and finish with `omega`/`decide` on the mod-5 data
-  revert hab hbc hac
+/-- Adjacent vertices share NO common neighbor (SRG parameter lambda = 0),
+so no three distinct vertices are pairwise adjacent. -/
+theorem hs_common_count_row0 : ∀ v : Fin 50, v.val ≠ 0 →
+    (Finset.univ.filter (fun w => hsAdjB 0 w ∧ hsAdjB w v)).card
+      = if hsAdjB 0 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row1 : ∀ v : Fin 50, v.val ≠ 1 →
+    (Finset.univ.filter (fun w => hsAdjB 1 w ∧ hsAdjB w v)).card
+      = if hsAdjB 1 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row2 : ∀ v : Fin 50, v.val ≠ 2 →
+    (Finset.univ.filter (fun w => hsAdjB 2 w ∧ hsAdjB w v)).card
+      = if hsAdjB 2 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row3 : ∀ v : Fin 50, v.val ≠ 3 →
+    (Finset.univ.filter (fun w => hsAdjB 3 w ∧ hsAdjB w v)).card
+      = if hsAdjB 3 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row4 : ∀ v : Fin 50, v.val ≠ 4 →
+    (Finset.univ.filter (fun w => hsAdjB 4 w ∧ hsAdjB w v)).card
+      = if hsAdjB 4 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row5 : ∀ v : Fin 50, v.val ≠ 5 →
+    (Finset.univ.filter (fun w => hsAdjB 5 w ∧ hsAdjB w v)).card
+      = if hsAdjB 5 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row6 : ∀ v : Fin 50, v.val ≠ 6 →
+    (Finset.univ.filter (fun w => hsAdjB 6 w ∧ hsAdjB w v)).card
+      = if hsAdjB 6 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row7 : ∀ v : Fin 50, v.val ≠ 7 →
+    (Finset.univ.filter (fun w => hsAdjB 7 w ∧ hsAdjB w v)).card
+      = if hsAdjB 7 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row8 : ∀ v : Fin 50, v.val ≠ 8 →
+    (Finset.univ.filter (fun w => hsAdjB 8 w ∧ hsAdjB w v)).card
+      = if hsAdjB 8 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row9 : ∀ v : Fin 50, v.val ≠ 9 →
+    (Finset.univ.filter (fun w => hsAdjB 9 w ∧ hsAdjB w v)).card
+      = if hsAdjB 9 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row10 : ∀ v : Fin 50, v.val ≠ 10 →
+    (Finset.univ.filter (fun w => hsAdjB 10 w ∧ hsAdjB w v)).card
+      = if hsAdjB 10 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row11 : ∀ v : Fin 50, v.val ≠ 11 →
+    (Finset.univ.filter (fun w => hsAdjB 11 w ∧ hsAdjB w v)).card
+      = if hsAdjB 11 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row12 : ∀ v : Fin 50, v.val ≠ 12 →
+    (Finset.univ.filter (fun w => hsAdjB 12 w ∧ hsAdjB w v)).card
+      = if hsAdjB 12 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row13 : ∀ v : Fin 50, v.val ≠ 13 →
+    (Finset.univ.filter (fun w => hsAdjB 13 w ∧ hsAdjB w v)).card
+      = if hsAdjB 13 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row14 : ∀ v : Fin 50, v.val ≠ 14 →
+    (Finset.univ.filter (fun w => hsAdjB 14 w ∧ hsAdjB w v)).card
+      = if hsAdjB 14 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row15 : ∀ v : Fin 50, v.val ≠ 15 →
+    (Finset.univ.filter (fun w => hsAdjB 15 w ∧ hsAdjB w v)).card
+      = if hsAdjB 15 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row16 : ∀ v : Fin 50, v.val ≠ 16 →
+    (Finset.univ.filter (fun w => hsAdjB 16 w ∧ hsAdjB w v)).card
+      = if hsAdjB 16 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row17 : ∀ v : Fin 50, v.val ≠ 17 →
+    (Finset.univ.filter (fun w => hsAdjB 17 w ∧ hsAdjB w v)).card
+      = if hsAdjB 17 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row18 : ∀ v : Fin 50, v.val ≠ 18 →
+    (Finset.univ.filter (fun w => hsAdjB 18 w ∧ hsAdjB w v)).card
+      = if hsAdjB 18 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row19 : ∀ v : Fin 50, v.val ≠ 19 →
+    (Finset.univ.filter (fun w => hsAdjB 19 w ∧ hsAdjB w v)).card
+      = if hsAdjB 19 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row20 : ∀ v : Fin 50, v.val ≠ 20 →
+    (Finset.univ.filter (fun w => hsAdjB 20 w ∧ hsAdjB w v)).card
+      = if hsAdjB 20 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row21 : ∀ v : Fin 50, v.val ≠ 21 →
+    (Finset.univ.filter (fun w => hsAdjB 21 w ∧ hsAdjB w v)).card
+      = if hsAdjB 21 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row22 : ∀ v : Fin 50, v.val ≠ 22 →
+    (Finset.univ.filter (fun w => hsAdjB 22 w ∧ hsAdjB w v)).card
+      = if hsAdjB 22 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row23 : ∀ v : Fin 50, v.val ≠ 23 →
+    (Finset.univ.filter (fun w => hsAdjB 23 w ∧ hsAdjB w v)).card
+      = if hsAdjB 23 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row24 : ∀ v : Fin 50, v.val ≠ 24 →
+    (Finset.univ.filter (fun w => hsAdjB 24 w ∧ hsAdjB w v)).card
+      = if hsAdjB 24 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row25 : ∀ v : Fin 50, v.val ≠ 25 →
+    (Finset.univ.filter (fun w => hsAdjB 25 w ∧ hsAdjB w v)).card
+      = if hsAdjB 25 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row26 : ∀ v : Fin 50, v.val ≠ 26 →
+    (Finset.univ.filter (fun w => hsAdjB 26 w ∧ hsAdjB w v)).card
+      = if hsAdjB 26 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row27 : ∀ v : Fin 50, v.val ≠ 27 →
+    (Finset.univ.filter (fun w => hsAdjB 27 w ∧ hsAdjB w v)).card
+      = if hsAdjB 27 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row28 : ∀ v : Fin 50, v.val ≠ 28 →
+    (Finset.univ.filter (fun w => hsAdjB 28 w ∧ hsAdjB w v)).card
+      = if hsAdjB 28 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row29 : ∀ v : Fin 50, v.val ≠ 29 →
+    (Finset.univ.filter (fun w => hsAdjB 29 w ∧ hsAdjB w v)).card
+      = if hsAdjB 29 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row30 : ∀ v : Fin 50, v.val ≠ 30 →
+    (Finset.univ.filter (fun w => hsAdjB 30 w ∧ hsAdjB w v)).card
+      = if hsAdjB 30 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row31 : ∀ v : Fin 50, v.val ≠ 31 →
+    (Finset.univ.filter (fun w => hsAdjB 31 w ∧ hsAdjB w v)).card
+      = if hsAdjB 31 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row32 : ∀ v : Fin 50, v.val ≠ 32 →
+    (Finset.univ.filter (fun w => hsAdjB 32 w ∧ hsAdjB w v)).card
+      = if hsAdjB 32 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row33 : ∀ v : Fin 50, v.val ≠ 33 →
+    (Finset.univ.filter (fun w => hsAdjB 33 w ∧ hsAdjB w v)).card
+      = if hsAdjB 33 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row34 : ∀ v : Fin 50, v.val ≠ 34 →
+    (Finset.univ.filter (fun w => hsAdjB 34 w ∧ hsAdjB w v)).card
+      = if hsAdjB 34 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row35 : ∀ v : Fin 50, v.val ≠ 35 →
+    (Finset.univ.filter (fun w => hsAdjB 35 w ∧ hsAdjB w v)).card
+      = if hsAdjB 35 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row36 : ∀ v : Fin 50, v.val ≠ 36 →
+    (Finset.univ.filter (fun w => hsAdjB 36 w ∧ hsAdjB w v)).card
+      = if hsAdjB 36 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row37 : ∀ v : Fin 50, v.val ≠ 37 →
+    (Finset.univ.filter (fun w => hsAdjB 37 w ∧ hsAdjB w v)).card
+      = if hsAdjB 37 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row38 : ∀ v : Fin 50, v.val ≠ 38 →
+    (Finset.univ.filter (fun w => hsAdjB 38 w ∧ hsAdjB w v)).card
+      = if hsAdjB 38 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row39 : ∀ v : Fin 50, v.val ≠ 39 →
+    (Finset.univ.filter (fun w => hsAdjB 39 w ∧ hsAdjB w v)).card
+      = if hsAdjB 39 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row40 : ∀ v : Fin 50, v.val ≠ 40 →
+    (Finset.univ.filter (fun w => hsAdjB 40 w ∧ hsAdjB w v)).card
+      = if hsAdjB 40 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row41 : ∀ v : Fin 50, v.val ≠ 41 →
+    (Finset.univ.filter (fun w => hsAdjB 41 w ∧ hsAdjB w v)).card
+      = if hsAdjB 41 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row42 : ∀ v : Fin 50, v.val ≠ 42 →
+    (Finset.univ.filter (fun w => hsAdjB 42 w ∧ hsAdjB w v)).card
+      = if hsAdjB 42 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row43 : ∀ v : Fin 50, v.val ≠ 43 →
+    (Finset.univ.filter (fun w => hsAdjB 43 w ∧ hsAdjB w v)).card
+      = if hsAdjB 43 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row44 : ∀ v : Fin 50, v.val ≠ 44 →
+    (Finset.univ.filter (fun w => hsAdjB 44 w ∧ hsAdjB w v)).card
+      = if hsAdjB 44 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row45 : ∀ v : Fin 50, v.val ≠ 45 →
+    (Finset.univ.filter (fun w => hsAdjB 45 w ∧ hsAdjB w v)).card
+      = if hsAdjB 45 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row46 : ∀ v : Fin 50, v.val ≠ 46 →
+    (Finset.univ.filter (fun w => hsAdjB 46 w ∧ hsAdjB w v)).card
+      = if hsAdjB 46 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row47 : ∀ v : Fin 50, v.val ≠ 47 →
+    (Finset.univ.filter (fun w => hsAdjB 47 w ∧ hsAdjB w v)).card
+      = if hsAdjB 47 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row48 : ∀ v : Fin 50, v.val ≠ 48 →
+    (Finset.univ.filter (fun w => hsAdjB 48 w ∧ hsAdjB w v)).card
+      = if hsAdjB 48 v then 0 else 1 := by
+  decide
+theorem hs_common_count_row49 : ∀ v : Fin 50, v.val ≠ 49 →
+    (Finset.univ.filter (fun w => hsAdjB 49 w ∧ hsAdjB w v)).card
+      = if hsAdjB 49 v then 0 else 1 := by
   decide
 
-/-! ### The feasible matrix
+/-- The common-neighbor counts: 7 on the diagonal, 0 for adjacent, 1 for
+non-adjacent distinct pairs (SRG parameters (50, 7, 0, 1)). -/
+theorem hs_common_count (u v : Fin 50) :
+    (Finset.univ.filter (fun w => hsAdjB u w ∧ hsAdjB w v)).card
+      = if u = v then 7 else if hsAdjB u v then 0 else 1 := by
+  by_cases huv : u = v
+  · subst huv
+    have hloop : hsAdjB u u = false := hsAdjB_irrefl u
+    simp only [if_pos rfl, hloop, if_false]
+    -- diagonal: N(u) has 7 members
+    have h1 : (Finset.univ.filter (fun w => hsAdjB u w ∧ hsAdjB w u)).card = 7 := by
+      have h2 : (Finset.univ.filter (fun w => hsAdjB u w ∧ hsAdjB w u))
+          = Finset.univ.filter (fun w => hsAdjB u w) := by
+        exact Finset.filter_congr (fun w _ => by
+          by_cases hw : hsAdjB u w = true
+          · simp [hw, hsAdjB_symm u w]
+          · simp [hw, hsAdjB_symm u w])
+      rw [h2, hs_row_count u]
+    rw [h1]
+    norm_num
+  · -- u ≠ v: dispatch on the row theorem for u.val
+    have huv' : u.val ≠ v.val := fun h => huv (Fin.val_inj.mp h)
+    match u.val with
+    | 0 => simp only [hs_common_count_row0 v (fun h => huv' (by omega)), if_neg huv]
+    | 1 => simp only [hs_common_count_row1 v (fun h => huv' (by omega)), if_neg huv]
+    | 2 => simp only [hs_common_count_row2 v (fun h => huv' (by omega)), if_neg huv]
+    | 3 => simp only [hs_common_count_row3 v (fun h => huv' (by omega)), if_neg huv]
+    | 4 => simp only [hs_common_count_row4 v (fun h => huv' (by omega)), if_neg huv]
+    | 5 => simp only [hs_common_count_row5 v (fun h => huv' (by omega)), if_neg huv]
+    | 6 => simp only [hs_common_count_row6 v (fun h => huv' (by omega)), if_neg huv]
+    | 7 => simp only [hs_common_count_row7 v (fun h => huv' (by omega)), if_neg huv]
+    | 8 => simp only [hs_common_count_row8 v (fun h => huv' (by omega)), if_neg huv]
+    | 9 => simp only [hs_common_count_row9 v (fun h => huv' (by omega)), if_neg huv]
+    | 10 => simp only [hs_common_count_row10 v (fun h => huv' (by omega)), if_neg huv]
+    | 11 => simp only [hs_common_count_row11 v (fun h => huv' (by omega)), if_neg huv]
+    | 12 => simp only [hs_common_count_row12 v (fun h => huv' (by omega)), if_neg huv]
+    | 13 => simp only [hs_common_count_row13 v (fun h => huv' (by omega)), if_neg huv]
+    | 14 => simp only [hs_common_count_row14 v (fun h => huv' (by omega)), if_neg huv]
+    | 15 => simp only [hs_common_count_row15 v (fun h => huv' (by omega)), if_neg huv]
+    | 16 => simp only [hs_common_count_row16 v (fun h => huv' (by omega)), if_neg huv]
+    | 17 => simp only [hs_common_count_row17 v (fun h => huv' (by omega)), if_neg huv]
+    | 18 => simp only [hs_common_count_row18 v (fun h => huv' (by omega)), if_neg huv]
+    | 19 => simp only [hs_common_count_row19 v (fun h => huv' (by omega)), if_neg huv]
+    | 20 => simp only [hs_common_count_row20 v (fun h => huv' (by omega)), if_neg huv]
+    | 21 => simp only [hs_common_count_row21 v (fun h => huv' (by omega)), if_neg huv]
+    | 22 => simp only [hs_common_count_row22 v (fun h => huv' (by omega)), if_neg huv]
+    | 23 => simp only [hs_common_count_row23 v (fun h => huv' (by omega)), if_neg huv]
+    | 24 => simp only [hs_common_count_row24 v (fun h => huv' (by omega)), if_neg huv]
+    | 25 => simp only [hs_common_count_row25 v (fun h => huv' (by omega)), if_neg huv]
+    | 26 => simp only [hs_common_count_row26 v (fun h => huv' (by omega)), if_neg huv]
+    | 27 => simp only [hs_common_count_row27 v (fun h => huv' (by omega)), if_neg huv]
+    | 28 => simp only [hs_common_count_row28 v (fun h => huv' (by omega)), if_neg huv]
+    | 29 => simp only [hs_common_count_row29 v (fun h => huv' (by omega)), if_neg huv]
+    | 30 => simp only [hs_common_count_row30 v (fun h => huv' (by omega)), if_neg huv]
+    | 31 => simp only [hs_common_count_row31 v (fun h => huv' (by omega)), if_neg huv]
+    | 32 => simp only [hs_common_count_row32 v (fun h => huv' (by omega)), if_neg huv]
+    | 33 => simp only [hs_common_count_row33 v (fun h => huv' (by omega)), if_neg huv]
+    | 34 => simp only [hs_common_count_row34 v (fun h => huv' (by omega)), if_neg huv]
+    | 35 => simp only [hs_common_count_row35 v (fun h => huv' (by omega)), if_neg huv]
+    | 36 => simp only [hs_common_count_row36 v (fun h => huv' (by omega)), if_neg huv]
+    | 37 => simp only [hs_common_count_row37 v (fun h => huv' (by omega)), if_neg huv]
+    | 38 => simp only [hs_common_count_row38 v (fun h => huv' (by omega)), if_neg huv]
+    | 39 => simp only [hs_common_count_row39 v (fun h => huv' (by omega)), if_neg huv]
+    | 40 => simp only [hs_common_count_row40 v (fun h => huv' (by omega)), if_neg huv]
+    | 41 => simp only [hs_common_count_row41 v (fun h => huv' (by omega)), if_neg huv]
+    | 42 => simp only [hs_common_count_row42 v (fun h => huv' (by omega)), if_neg huv]
+    | 43 => simp only [hs_common_count_row43 v (fun h => huv' (by omega)), if_neg huv]
+    | 44 => simp only [hs_common_count_row44 v (fun h => huv' (by omega)), if_neg huv]
+    | 45 => simp only [hs_common_count_row45 v (fun h => huv' (by omega)), if_neg huv]
+    | 46 => simp only [hs_common_count_row46 v (fun h => huv' (by omega)), if_neg huv]
+    | 47 => simp only [hs_common_count_row47 v (fun h => huv' (by omega)), if_neg huv]
+    | 48 => simp only [hs_common_count_row48 v (fun h => huv' (by omega)), if_neg huv]
+    | 49 => simp only [hs_common_count_row49 v (fun h => huv' (by omega)), if_neg huv]
+    | n => exact absurd n (by omega)
+    by_cases hadj : hsAdjB u v = true
+    · simp [hadj]
+    · simp [hadj]
 
-`A` is the adjacency matrix of `hsGraph`. The key algebraic facts, all finite:
-
-* `hs_row_sum : A * 1 = 7 • 1` (7-regular),
-* `hs_strongly_regular : A * A = 6 • I - A + J` (parameters (50, 7, 0, 1)).
-
-From these: for `v` with `∑ v = 0`, `‖A v‖² = ⟨v, A² v⟩ = 6‖v‖² - ⟨v, A v⟩`, and
-Cauchy-Schwarz on the rows (`‖A v‖² ≤ 7‖v‖²` for 0-1 matrices with row sums ≤ 7)
-gives `⟨v, A v⟩ ≥ -‖v‖²`. For general `v`, decompose into the mean part (where
-`⟨1, A 1⟩ = 350 ≥ 0` saves us) and the centered part. So `A + 3 • I ⪰ 0`. -/
-
-/-- The adjacency matrix of the Hoffman-Singleton graph. -/
-noncomputable def hsA : Matrix (Fin 50) (Fin 50) ℝ :=
-  Matrix.of fun u v => if hsGraph.Adj u v then (1 : ℝ) else 0
-
-/-- Row sums are 7 (finite check). -/
+/-- Row sums are 7 (bridged through the Nat count). -/
 theorem hs_row_sum : (fun u => ∑ v, hsA u v) = fun _ => 7 := by
   funext u
-  simp only [hsA, Matrix.of_apply]
-  -- 7 neighbors: 2 from the pentagon, 2 from the pentagram, 3 cross (5 cross
-  -- candidates minus the 2 already counted? no: the cross rule gives 5 distinct
-  -- right vertices, 2 of which are the pentagram ones; total 2 + 2 + ... )
-  -- Direct finite count:
-  decide
+  have h1 : ∑ v, hsA u v = ∑ v, (if hsAdjB u v = true then (1 : ℝ) else 0) := by
+    exact Finset.sum_congr rfl (fun v _ => hsA_apply u v)
+  have h2 : ∑ v, (if hsAdjB u v = true then (1 : ℝ) else 0)
+      = ((Finset.univ.filter (fun v => hsAdjB u v)).card : ℝ) := by
+    rw [← Finset.sum_filter (s := Finset.univ) (p := fun v => hsAdjB u v) (f := fun _ => (1 : ℝ))]
+    simp
+  rw [h1, h2, hs_row_count u]
+  norm_num
 
-/-- The strongly-regular identity `A² = 6I - A + J` (finite check). -/
+/-- The strongly-regular identity `A² = 6I - A + J` (bridged through the counts). -/
 theorem hs_strongly_regular :
     hsA * hsA = 6 • (1 : Matrix (Fin 50) (Fin 50) ℝ) - hsA
       + (fun _ _ => (1 : ℝ)) := by
   funext u v
-  simp only [Matrix.mul_apply, hsA, Matrix.of_apply, Matrix.one_apply, smul_apply,
+  simp only [Matrix.mul_apply, hsA_apply, Matrix.one_apply, smul_apply,
     Pi.sub_apply, Pi.add_apply]
-  -- (A²) u v = #{w : u ~ w ~ v}; the SRG parameters give 6, 0 or 1 depending on
-  -- whether u = v, u ~ v, or neither. Direct finite check:
-  split_ifs <;> decide
+  -- (A²) u v = ∑ w, (if u~w then 1 else 0) * (if w~v then 1 else 0) = #{w : u~w ∧ w~v}
+  have hprod : ∑ w, ((if hsAdjB u w = true then (1 : ℝ) else 0)
+      * (if hsAdjB w v = true then (1 : ℝ) else 0))
+      = ((Finset.univ.filter (fun w => hsAdjB u w ∧ hsAdjB w v)).card : ℝ) := by
+    have hsplit : ∑ w, ((if hsAdjB u w = true then (1 : ℝ) else 0)
+        * (if hsAdjB w v = true then (1 : ℝ) else 0))
+        = ∑ w, (if hsAdjB u w ∧ hsAdjB w v then (1 : ℝ) else 0) := by
+      exact Finset.sum_congr rfl (fun w _ => by
+        by_cases h1 : hsAdjB u w = true <;> by_cases h2 : hsAdjB w v = true <;>
+          simp [h1, h2])
+    rw [hsplit]
+    rw [← Finset.sum_filter (s := Finset.univ)
+        (p := fun w => hsAdjB u w ∧ hsAdjB w v) (f := fun _ => (1 : ℝ))]
+    simp
+  rw [hprod, hs_common_count]
+  by_cases huv : u = v
+  · subst huv
+    have hloop : hsAdjB u u = false := hsAdjB_irrefl u
+    simp [hloop]
+    norm_num
+  · by_cases hadj : hsAdjB u v = true
+    · simp [huv, hadj]
+      norm_num
+    · simp [huv, hadj]
+      norm_num
 
 /-- The adjacency matrix is symmetric (the graph is undirected). -/
 theorem hsA_symm (u v : Fin 50) : hsA u v = hsA v u := by
-  simp only [hsA, Matrix.of_apply]
-  split_ifs with h
-  · exact SimpleGraph.Adj.symm h
-  · exact congrArg _ (fun h' => h (SimpleGraph.Adj.symm h'))
+  rw [hsA_apply, hsA_apply, hsAdjB_symm]
 
 /-- The row sum of `hsA`, as a matrix identity: `A * 1 = 7 * 1`. -/
 theorem hsA_mulVec_one : hsA *ᵥ (fun _ => (1 : ℝ)) = fun _ => (7 : ℝ) := by
@@ -236,6 +851,113 @@ theorem hs_quad_bound (v : Fin 50 → ℝ) : ∑ i, v i * (∑ j, hsA i j * v j)
   have := hnorm
   nlinarith [hcenter, hnorm]
 
+theorem hs_triangle_free : hsGraph.CliqueFree 3 := by
+  intro t ht
+  obtain ⟨hcard, hclique⟩ := ht
+  -- hcard : IsClique (the Pairwise function), hclique : t.card = 3
+  have hne : t.Nonempty := by
+    rw [← Finset.card_pos, hclique]; norm_num
+  obtain ⟨a, ha⟩ := hne
+  have hba : (t.erase a).Nonempty := by
+    rw [← Finset.card_pos, Finset.card_erase_of_mem ha, hclique]; norm_num
+  obtain ⟨b, hb⟩ := hba
+  have hbne : b ≠ a := (Finset.mem_erase.mp hb).1
+  have hbm : b ∈ t := (Finset.mem_erase.mp hb).2
+  have hcb : ((t.erase a).erase b).Nonempty := by
+    rw [← Finset.card_pos, Finset.card_erase_of_mem hb]
+    have h1 : (t.erase a).card = 2 := by rw [Finset.card_erase_of_mem ha, hclique]; norm_num
+    rw [h1]; norm_num
+  obtain ⟨c, hc⟩ := hcb
+  obtain ⟨hcbne, hcm'⟩ := Finset.mem_erase.mp hc
+  obtain ⟨hcane, hcm⟩ := Finset.mem_erase.mp hcm'
+  -- hcbne : c ≠ b, hcane : c ≠ a, hcm : c ∈ t
+  have ham : a ∈ t := ha
+  have hab : hsGraph.Adj a b := hcard ham hbm (fun h => hbne h.symm)
+  have hbc : hsGraph.Adj b c := hcard hbm hcm (fun h => hcbne h.symm)
+  have hca : hsGraph.Adj c a := hcard hcm ham hcane
+  rw [hsAdj_iff] at hab hbc hca
+  obtain ⟨_, hadj⟩ := hab
+  obtain ⟨_, hcbv⟩ := hbc
+  obtain ⟨_, hcav⟩ := hca
+  -- count identity for the pair (a, b): a ≠ b, hsAdjB a b = true → 0 common neighbors
+  have hcount : (Finset.univ.filter (fun w => hsAdjB a w ∧ hsAdjB w b)).card = 0 := by
+    have habne' : a.val ≠ b.val := fun h => habne (Fin.val_inj.mp h)
+    match a.val with
+    | 0 => simp only [hs_common_count_row0 b (fun h => habne' (by omega)), if_pos hadj]
+    | 1 => simp only [hs_common_count_row1 b (fun h => habne' (by omega)), if_pos hadj]
+    | 2 => simp only [hs_common_count_row2 b (fun h => habne' (by omega)), if_pos hadj]
+    | 3 => simp only [hs_common_count_row3 b (fun h => habne' (by omega)), if_pos hadj]
+    | 4 => simp only [hs_common_count_row4 b (fun h => habne' (by omega)), if_pos hadj]
+    | 5 => simp only [hs_common_count_row5 b (fun h => habne' (by omega)), if_pos hadj]
+    | 6 => simp only [hs_common_count_row6 b (fun h => habne' (by omega)), if_pos hadj]
+    | 7 => simp only [hs_common_count_row7 b (fun h => habne' (by omega)), if_pos hadj]
+    | 8 => simp only [hs_common_count_row8 b (fun h => habne' (by omega)), if_pos hadj]
+    | 9 => simp only [hs_common_count_row9 b (fun h => habne' (by omega)), if_pos hadj]
+    | 10 => simp only [hs_common_count_row10 b (fun h => habne' (by omega)), if_pos hadj]
+    | 11 => simp only [hs_common_count_row11 b (fun h => habne' (by omega)), if_pos hadj]
+    | 12 => simp only [hs_common_count_row12 b (fun h => habne' (by omega)), if_pos hadj]
+    | 13 => simp only [hs_common_count_row13 b (fun h => habne' (by omega)), if_pos hadj]
+    | 14 => simp only [hs_common_count_row14 b (fun h => habne' (by omega)), if_pos hadj]
+    | 15 => simp only [hs_common_count_row15 b (fun h => habne' (by omega)), if_pos hadj]
+    | 16 => simp only [hs_common_count_row16 b (fun h => habne' (by omega)), if_pos hadj]
+    | 17 => simp only [hs_common_count_row17 b (fun h => habne' (by omega)), if_pos hadj]
+    | 18 => simp only [hs_common_count_row18 b (fun h => habne' (by omega)), if_pos hadj]
+    | 19 => simp only [hs_common_count_row19 b (fun h => habne' (by omega)), if_pos hadj]
+    | 20 => simp only [hs_common_count_row20 b (fun h => habne' (by omega)), if_pos hadj]
+    | 21 => simp only [hs_common_count_row21 b (fun h => habne' (by omega)), if_pos hadj]
+    | 22 => simp only [hs_common_count_row22 b (fun h => habne' (by omega)), if_pos hadj]
+    | 23 => simp only [hs_common_count_row23 b (fun h => habne' (by omega)), if_pos hadj]
+    | 24 => simp only [hs_common_count_row24 b (fun h => habne' (by omega)), if_pos hadj]
+    | 25 => simp only [hs_common_count_row25 b (fun h => habne' (by omega)), if_pos hadj]
+    | 26 => simp only [hs_common_count_row26 b (fun h => habne' (by omega)), if_pos hadj]
+    | 27 => simp only [hs_common_count_row27 b (fun h => habne' (by omega)), if_pos hadj]
+    | 28 => simp only [hs_common_count_row28 b (fun h => habne' (by omega)), if_pos hadj]
+    | 29 => simp only [hs_common_count_row29 b (fun h => habne' (by omega)), if_pos hadj]
+    | 30 => simp only [hs_common_count_row30 b (fun h => habne' (by omega)), if_pos hadj]
+    | 31 => simp only [hs_common_count_row31 b (fun h => habne' (by omega)), if_pos hadj]
+    | 32 => simp only [hs_common_count_row32 b (fun h => habne' (by omega)), if_pos hadj]
+    | 33 => simp only [hs_common_count_row33 b (fun h => habne' (by omega)), if_pos hadj]
+    | 34 => simp only [hs_common_count_row34 b (fun h => habne' (by omega)), if_pos hadj]
+    | 35 => simp only [hs_common_count_row35 b (fun h => habne' (by omega)), if_pos hadj]
+    | 36 => simp only [hs_common_count_row36 b (fun h => habne' (by omega)), if_pos hadj]
+    | 37 => simp only [hs_common_count_row37 b (fun h => habne' (by omega)), if_pos hadj]
+    | 38 => simp only [hs_common_count_row38 b (fun h => habne' (by omega)), if_pos hadj]
+    | 39 => simp only [hs_common_count_row39 b (fun h => habne' (by omega)), if_pos hadj]
+    | 40 => simp only [hs_common_count_row40 b (fun h => habne' (by omega)), if_pos hadj]
+    | 41 => simp only [hs_common_count_row41 b (fun h => habne' (by omega)), if_pos hadj]
+    | 42 => simp only [hs_common_count_row42 b (fun h => habne' (by omega)), if_pos hadj]
+    | 43 => simp only [hs_common_count_row43 b (fun h => habne' (by omega)), if_pos hadj]
+    | 44 => simp only [hs_common_count_row44 b (fun h => habne' (by omega)), if_pos hadj]
+    | 45 => simp only [hs_common_count_row45 b (fun h => habne' (by omega)), if_pos hadj]
+    | 46 => simp only [hs_common_count_row46 b (fun h => habne' (by omega)), if_pos hadj]
+    | 47 => simp only [hs_common_count_row47 b (fun h => habne' (by omega)), if_pos hadj]
+    | 48 => simp only [hs_common_count_row48 b (fun h => habne' (by omega)), if_pos hadj]
+    | 49 => simp only [hs_common_count_row49 b (fun h => habne' (by omega)), if_pos hadj]
+  -- c is a common neighbor of a and b (flip direction via symm)
+  have hcav' : hsAdjB a c = true := (hsAdjB_symm c a).symm.trans hcav
+  have hcbv' : hsAdjB c b = true := (hsAdjB_symm b c).symm.trans hcbv
+  have hcwit : c ∈ Finset.univ.filter (fun w => hsAdjB a w ∧ hsAdjB w b) := by
+    rw [Finset.mem_filter]; exact ⟨Finset.mem_univ c, hcav', hcbv'⟩
+  have hpos : (Finset.univ.filter (fun w => hsAdjB a w ∧ hsAdjB w b)).card ≥ 1 := by
+    exact Finset.card_pos.2 ⟨c, hcwit⟩
+  omega
+
+/-! ### The feasible matrix -/
+
+/-- The adjacency matrix of the Hoffman-Singleton graph (built from the Bool
+table directly, so the `if` is decidable). -/
+noncomputable def hsA : Matrix (Fin 50) (Fin 50) ℝ :=
+  Matrix.of fun u v => if hsAdjB u v = true then (1 : ℝ) else 0
+
+theorem hsA_apply (u v : Fin 50) :
+    hsA u v = if hsAdjB u v = true then (1 : ℝ) else 0 := rfl
+
+/-- The row count: each vertex has exactly 7 neighbors (finite check). -/
+theorem hs_row_count (u : Fin 50) :
+    (Finset.univ.filter (fun v => hsAdjB u v)).card = 7 := by
+  fin_cases u <;> decide
+
+/-- The common-neighbor counts: 6, 0 or 1 (SRG parameters (50, 7, 0, 1)). -/
 /-! ### The feasible matrix and the objective -/
 
 /-- The feasible matrix `X = (I + A/3)/50`. -/
@@ -286,6 +1008,8 @@ theorem hsX_objective : ∑ i, ∑ j, hsX i j = 10 / 3 := by
   rw [hexpand, hsumI, hsumA]
   norm_num
 
+
+
 /-! ### The feasible set is bounded above -/
 
 /-- `feasibleValues G` is bounded above (by the vertex count). -/
@@ -305,25 +1029,24 @@ theorem feasibleValues_bddAbove {V : Type} [Fintype V] (G : SimpleGraph V) :
     intro i j
     by_cases hij : i = j
     · subst hij; simp
-    · have h1 := Matrix.PosSemidef.dotProduct_mulVec_nonneg hPSD (Pi.single i (1 : ℝ) + Pi.single j (1 : ℝ))
-      have h2 := Matrix.PosSemidef.dotProduct_mulVec_nonneg hPSD (Pi.single i (1 : ℝ) - Pi.single j (1 : ℝ))
-      simp only [dotProduct_add, dotProduct_sub, Matrix.mulVec_add, Matrix.mulVec_sub,
-        dotProduct_mulVec, Pi.single_apply, smul_eq_mul] at h1 h2 ⊢
-      -- from h1: 0 ≤ X_ii + 2X_ij + X_jj (i≠j), from h2: 0 ≤ X_ii - 2X_ij + X_jj
-      have hsplit : (Pi.single i (1 : ℝ) + Pi.single j (1 : ℝ)) ⬝ᵥ (X *ᵥ (Pi.single i (1 : ℝ) + Pi.single j (1 : ℝ)))
+    · have h1 : (0 : ℝ) ≤ (Pi.single i (1 : ℝ) + Pi.single j (1 : ℝ)) ⮝ᵥ
+          (X *ᵥ (Pi.single i (1 : ℝ) + Pi.single j (1 : ℝ))) := by
+        exact Matrix.PosSemidef.dotProduct_mulVec_nonneg hPSD _
+      have h2 : (0 : ℝ) ≤ (Pi.single i (1 : ℝ) - Pi.single j (1 : ℝ)) ⮝ᵥ
+          (X *ᵥ (Pi.single i (1 : ℝ) - Pi.single j (1 : ℝ))) := by
+        exact Matrix.PosSemidef.dotProduct_mulVec_nonneg hPSD _
+      have e1 : (Pi.single i (1 : ℝ) + Pi.single j (1 : ℝ)) ⮝ᵥ
+          (X *ᵥ (Pi.single i (1 : ℝ) + Pi.single j (1 : ℝ)))
           = X i i + 2 * X i j + X j j := by
-        simp [dotProduct, Matrix.mulVec, Pi.single_apply, Finset.sum_ite_eq, hij]
-        ring_nf
-        simp [hij]
+        simp [dotProduct, Matrix.mulVec, Pi.single_apply, hij]
         ring
-      have hsplit2 : (Pi.single i (1 : ℝ) - Pi.single j (1 : ℝ)) ⬝ᵥ (X *ᵥ (Pi.single i (1 : ℝ) - Pi.single j (1 : ℝ)))
+      have e2 : (Pi.single i (1 : ℝ) - Pi.single j (1 : ℝ)) ⮝ᵥ
+          (X *ᵥ (Pi.single i (1 : ℝ) - Pi.single j (1 : ℝ)))
           = X i i - 2 * X i j + X j j := by
-        simp [dotProduct, Matrix.mulVec, Pi.single_apply, Finset.sum_ite_eq, hij]
-        ring_nf
-        simp [hij]
+        simp [dotProduct, Matrix.mulVec, Pi.single_apply, hij]
         ring
-      rw [hsplit] at h1
-      rw [hsplit2] at h2
+      rw [e1] at h1
+      rw [e2] at h2
       linarith
   -- total sum bound
   have hsplit : ∑ i, ∑ j, X i j = ∑ i, X i i + ∑ i, ∑ j, (if i = j then 0 else X i j) := by
@@ -341,7 +1064,73 @@ theorem feasibleValues_bddAbove {V : Type} [Fintype V] (G : SimpleGraph V) :
         · intro b _ hb; simp [hb])
   -- ∑_{i≠j} X_ij ≤ (n-1) ∑ X_ii = n - 1
   have hoffsum : ∑ i, ∑ j, (if i = j then (0 : ℝ) else X i j) ≤ (Fintype.card V - 1 : ℕ) * ∑ i, X i i := by
-    sorry
+    -- every entry is at most the 2x2-minor average (hoff, trivial on the diagonal):
+    -- the full double sum is then at most n * ∑ X_ii, and the off-diagonal sum is
+    -- the full sum minus the diagonal, i.e. at most (n-1) * ∑ X_ii.
+    have hfull : ∑ i, ∑ j : V, X i j ≤ (Fintype.card V : ℝ) * ∑ i, X i i := by
+      have h1 : ∑ i, ∑ j : V, X i j ≤ ∑ i, ∑ j : V, ((X i i + X j j) / 2) :=
+        Finset.sum_le_sum (fun i _ => Finset.sum_le_sum (fun j _ => hoff i j))
+      have hb0 : ∀ i : V, ∑ j : V, X i i = (Fintype.card V : ℝ) * X i i := by
+        intro i
+        rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
+      have hc0 : ∀ j : V, ∑ i : V, X j j = (Fintype.card V : ℝ) * X j j := by
+        intro j
+        rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
+      have h2a : ∑ i, ∑ j : V, ((X i i + X j j) / 2)
+          = (∑ i, ∑ j : V, X i i / 2) + (∑ i, ∑ j : V, X j j / 2) := by
+        rw [← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => by
+          rw [add_div]))
+      have h2b : ∑ i, ∑ j : V, X i i / 2 = (Fintype.card V : ℝ) * ∑ i, X i i / 2 := by
+        rw [Finset.sum_div]
+        rw [Finset.sum_congr rfl (fun i _ => hb0 i), Finset.mul_sum]
+        rfl
+      have hc1 : ∑ i, ∑ j : V, X j j = (Fintype.card V : ℝ) * ∑ i, X i i := by
+        rw [Finset.sum_comm]
+        rw [Finset.sum_congr rfl (fun j _ => hc0 j), Finset.mul_sum]
+        rfl
+      have h2c : ∑ i, ∑ j : V, X j j / 2 = (Fintype.card V : ℝ) * ∑ i, X i i / 2 := by
+        rw [Finset.sum_div, hc1]
+      calc ∑ i, ∑ j : V, X i j ≤ ∑ i, ∑ j : V, ((X i i + X j j) / 2) := h1
+        _ = (∑ i, ∑ j : V, X i i / 2) + (∑ i, ∑ j : V, X j j / 2) := h2a
+        _ = (Fintype.card V : ℝ) * ∑ i, X i i / 2 + (Fintype.card V : ℝ) * ∑ i, X i i / 2 := by
+            rw [h2b, h2c]
+        _ = (Fintype.card V : ℝ) * ∑ i, X i i := by ring
+    -- the off-diagonal sum is the full sum minus the diagonal
+    have hsplit : ∑ i, ∑ j : V, (if i = j then (0 : ℝ) else X i j)
+        = ∑ i, ∑ j : V, X i j - ∑ i, X i i := by
+      have h3 : ∀ i : V, ∑ j : V, (if i = j then (0 : ℝ) else X i j) = (∑ j : V, X i j) - X i i := by
+        intro i
+        have h3a : ∑ j : V, (if i = j then (0 : ℝ) else X i j)
+            + ∑ j : V, (if i = j then X i j else (0 : ℝ)) = ∑ j : V, X i j := by
+          rw [← Finset.sum_add_distrib]
+          apply Finset.sum_congr rfl
+          intro j _
+          by_cases h : i = j
+          · subst h; simp
+          · simp [h]
+        have h3b : ∑ j : V, (if i = j then X i j else (0 : ℝ)) = X i i := by
+          rw [Finset.sum_eq_single i]
+          · simp
+          · intro b _ hb; simp [hb]
+          · intro h; simp [h]
+        linarith
+      rw [Finset.sum_congr rfl (fun i _ => h3 i), Finset.sum_sub_distrib]
+    have hcomb : ((Fintype.card V - 1 : ℕ) : ℝ) * ∑ i, X i i
+        = (Fintype.card V : ℝ) * ∑ i, X i i - ∑ i, X i i := by
+      rcases Nat.eq_zero_or_pos (Fintype.card V) with h0 | h0
+      · subst h0
+        have hsum : ∑ i : V, X i i = 0 := by
+          rw [← Fintype.card_eq_zero] at h0
+          simp
+        simp [Nat.zero_sub, hsum]
+      · have hle : (1 : ℕ) ≤ Fintype.card V := h0
+        rw [Nat.cast_sub hle]
+        ring
+    rw [hsplit]
+    calc ∑ i, ∑ j : V, X i j - ∑ i, X i i
+        ≤ (Fintype.card V : ℝ) * ∑ i, X i i - ∑ i, X i i := by linarith [hfull]
+      _ = ((Fintype.card V - 1 : ℕ) : ℝ) * ∑ i, X i i := hcomb.symm
   calc ∑ i, ∑ j, X i j = ∑ i, X i i + ∑ i, ∑ j, (if i = j then 0 else X i j) := hsplit
     _ ≤ 1 + (Fintype.card V - 1 : ℕ) * ∑ i, X i i := by
         have : ∑ i, X i i = 1 := by simpa [Matrix.trace, Matrix.diag] using htrace
@@ -354,6 +1143,8 @@ theorem feasibleValues_bddAbove {V : Type} [Fintype V] (G : SimpleGraph V) :
         nlinarith
 
 /-! ### The main theorem -/
+
+
 
 theorem solution' : ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V),
     Fintype.card V < 10 ^ 6 ∧ G.CliqueFree 3 ∧ 3 < lovaszTheta Gᶜ := by
