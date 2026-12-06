@@ -29,358 +29,58 @@ Hoffman-Singleton construction (pentagon + pentagram + cross edges, mirrors
 included). The table is 7-regular, 0-triangle, strongly regular (50, 7, 0, 1). -/
 
 def hsAdjB (u v : Fin 50) : Bool :=
-  match u.val, v.val with
-  | 0, 1 => true
-  | 0, 4 => true
-  | 0, 25 => true
-  | 0, 30 => true
-  | 0, 35 => true
-  | 0, 40 => true
-  | 0, 45 => true
-  | 1, 0 => true
-  | 1, 2 => true
-  | 1, 26 => true
-  | 1, 31 => true
-  | 1, 36 => true
-  | 1, 41 => true
-  | 1, 46 => true
-  | 2, 1 => true
-  | 2, 3 => true
-  | 2, 27 => true
-  | 2, 32 => true
-  | 2, 37 => true
-  | 2, 42 => true
-  | 2, 47 => true
-  | 3, 2 => true
-  | 3, 4 => true
-  | 3, 28 => true
-  | 3, 33 => true
-  | 3, 38 => true
-  | 3, 43 => true
-  | 3, 48 => true
-  | 4, 0 => true
-  | 4, 3 => true
-  | 4, 29 => true
-  | 4, 34 => true
-  | 4, 39 => true
-  | 4, 44 => true
-  | 4, 49 => true
-  | 5, 6 => true
-  | 5, 9 => true
-  | 5, 25 => true
-  | 5, 31 => true
-  | 5, 37 => true
-  | 5, 43 => true
-  | 5, 49 => true
-  | 6, 5 => true
-  | 6, 7 => true
-  | 6, 26 => true
-  | 6, 32 => true
-  | 6, 38 => true
-  | 6, 44 => true
-  | 6, 45 => true
-  | 7, 6 => true
-  | 7, 8 => true
-  | 7, 27 => true
-  | 7, 33 => true
-  | 7, 39 => true
-  | 7, 40 => true
-  | 7, 46 => true
-  | 8, 7 => true
-  | 8, 9 => true
-  | 8, 28 => true
-  | 8, 34 => true
-  | 8, 35 => true
-  | 8, 41 => true
-  | 8, 47 => true
-  | 9, 5 => true
-  | 9, 8 => true
-  | 9, 29 => true
-  | 9, 30 => true
-  | 9, 36 => true
-  | 9, 42 => true
-  | 9, 48 => true
-  | 10, 11 => true
-  | 10, 14 => true
-  | 10, 25 => true
-  | 10, 32 => true
-  | 10, 39 => true
-  | 10, 41 => true
-  | 10, 48 => true
-  | 11, 10 => true
-  | 11, 12 => true
-  | 11, 26 => true
-  | 11, 33 => true
-  | 11, 35 => true
-  | 11, 42 => true
-  | 11, 49 => true
-  | 12, 11 => true
-  | 12, 13 => true
-  | 12, 27 => true
-  | 12, 34 => true
-  | 12, 36 => true
-  | 12, 43 => true
-  | 12, 45 => true
-  | 13, 12 => true
-  | 13, 14 => true
-  | 13, 28 => true
-  | 13, 30 => true
-  | 13, 37 => true
-  | 13, 44 => true
-  | 13, 46 => true
-  | 14, 10 => true
-  | 14, 13 => true
-  | 14, 29 => true
-  | 14, 31 => true
-  | 14, 38 => true
-  | 14, 40 => true
-  | 14, 47 => true
-  | 15, 16 => true
-  | 15, 19 => true
-  | 15, 25 => true
-  | 15, 33 => true
-  | 15, 36 => true
-  | 15, 44 => true
-  | 15, 47 => true
-  | 16, 15 => true
-  | 16, 17 => true
-  | 16, 26 => true
-  | 16, 34 => true
-  | 16, 37 => true
-  | 16, 40 => true
-  | 16, 48 => true
-  | 17, 16 => true
-  | 17, 18 => true
-  | 17, 27 => true
-  | 17, 30 => true
-  | 17, 38 => true
-  | 17, 41 => true
-  | 17, 49 => true
-  | 18, 17 => true
-  | 18, 19 => true
-  | 18, 28 => true
-  | 18, 31 => true
-  | 18, 39 => true
-  | 18, 42 => true
-  | 18, 45 => true
-  | 19, 15 => true
-  | 19, 18 => true
-  | 19, 29 => true
-  | 19, 32 => true
-  | 19, 35 => true
-  | 19, 43 => true
-  | 19, 46 => true
-  | 20, 21 => true
-  | 20, 24 => true
-  | 20, 25 => true
-  | 20, 34 => true
-  | 20, 38 => true
-  | 20, 42 => true
-  | 20, 46 => true
-  | 21, 20 => true
-  | 21, 22 => true
-  | 21, 26 => true
-  | 21, 30 => true
-  | 21, 39 => true
-  | 21, 43 => true
-  | 21, 47 => true
-  | 22, 21 => true
-  | 22, 23 => true
-  | 22, 27 => true
-  | 22, 31 => true
-  | 22, 35 => true
-  | 22, 44 => true
-  | 22, 48 => true
-  | 23, 22 => true
-  | 23, 24 => true
-  | 23, 28 => true
-  | 23, 32 => true
-  | 23, 36 => true
-  | 23, 40 => true
-  | 23, 49 => true
-  | 24, 20 => true
-  | 24, 23 => true
-  | 24, 29 => true
-  | 24, 33 => true
-  | 24, 37 => true
-  | 24, 41 => true
-  | 24, 45 => true
-  | 25, 0 => true
-  | 25, 5 => true
-  | 25, 10 => true
-  | 25, 15 => true
-  | 25, 20 => true
-  | 25, 27 => true
-  | 25, 28 => true
-  | 26, 1 => true
-  | 26, 6 => true
-  | 26, 11 => true
-  | 26, 16 => true
-  | 26, 21 => true
-  | 26, 28 => true
-  | 26, 29 => true
-  | 27, 2 => true
-  | 27, 7 => true
-  | 27, 12 => true
-  | 27, 17 => true
-  | 27, 22 => true
-  | 27, 25 => true
-  | 27, 29 => true
-  | 28, 3 => true
-  | 28, 8 => true
-  | 28, 13 => true
-  | 28, 18 => true
-  | 28, 23 => true
-  | 28, 25 => true
-  | 28, 26 => true
-  | 29, 4 => true
-  | 29, 9 => true
-  | 29, 14 => true
-  | 29, 19 => true
-  | 29, 24 => true
-  | 29, 26 => true
-  | 29, 27 => true
-  | 30, 0 => true
-  | 30, 9 => true
-  | 30, 13 => true
-  | 30, 17 => true
-  | 30, 21 => true
-  | 30, 32 => true
-  | 30, 33 => true
-  | 31, 1 => true
-  | 31, 5 => true
-  | 31, 14 => true
-  | 31, 18 => true
-  | 31, 22 => true
-  | 31, 33 => true
-  | 31, 34 => true
-  | 32, 2 => true
-  | 32, 6 => true
-  | 32, 10 => true
-  | 32, 19 => true
-  | 32, 23 => true
-  | 32, 30 => true
-  | 32, 34 => true
-  | 33, 3 => true
-  | 33, 7 => true
-  | 33, 11 => true
-  | 33, 15 => true
-  | 33, 24 => true
-  | 33, 30 => true
-  | 33, 31 => true
-  | 34, 4 => true
-  | 34, 8 => true
-  | 34, 12 => true
-  | 34, 16 => true
-  | 34, 20 => true
-  | 34, 31 => true
-  | 34, 32 => true
-  | 35, 0 => true
-  | 35, 8 => true
-  | 35, 11 => true
-  | 35, 19 => true
-  | 35, 22 => true
-  | 35, 37 => true
-  | 35, 38 => true
-  | 36, 1 => true
-  | 36, 9 => true
-  | 36, 12 => true
-  | 36, 15 => true
-  | 36, 23 => true
-  | 36, 38 => true
-  | 36, 39 => true
-  | 37, 2 => true
-  | 37, 5 => true
-  | 37, 13 => true
-  | 37, 16 => true
-  | 37, 24 => true
-  | 37, 35 => true
-  | 37, 39 => true
-  | 38, 3 => true
-  | 38, 6 => true
-  | 38, 14 => true
-  | 38, 17 => true
-  | 38, 20 => true
-  | 38, 35 => true
-  | 38, 36 => true
-  | 39, 4 => true
-  | 39, 7 => true
-  | 39, 10 => true
-  | 39, 18 => true
-  | 39, 21 => true
-  | 39, 36 => true
-  | 39, 37 => true
-  | 40, 0 => true
-  | 40, 7 => true
-  | 40, 14 => true
-  | 40, 16 => true
-  | 40, 23 => true
-  | 40, 42 => true
-  | 40, 43 => true
-  | 41, 1 => true
-  | 41, 8 => true
-  | 41, 10 => true
-  | 41, 17 => true
-  | 41, 24 => true
-  | 41, 43 => true
-  | 41, 44 => true
-  | 42, 2 => true
-  | 42, 9 => true
-  | 42, 11 => true
-  | 42, 18 => true
-  | 42, 20 => true
-  | 42, 40 => true
-  | 42, 44 => true
-  | 43, 3 => true
-  | 43, 5 => true
-  | 43, 12 => true
-  | 43, 19 => true
-  | 43, 21 => true
-  | 43, 40 => true
-  | 43, 41 => true
-  | 44, 4 => true
-  | 44, 6 => true
-  | 44, 13 => true
-  | 44, 15 => true
-  | 44, 22 => true
-  | 44, 41 => true
-  | 44, 42 => true
-  | 45, 0 => true
-  | 45, 6 => true
-  | 45, 12 => true
-  | 45, 18 => true
-  | 45, 24 => true
-  | 45, 47 => true
-  | 45, 48 => true
-  | 46, 1 => true
-  | 46, 7 => true
-  | 46, 13 => true
-  | 46, 19 => true
-  | 46, 20 => true
-  | 46, 48 => true
-  | 46, 49 => true
-  | 47, 2 => true
-  | 47, 8 => true
-  | 47, 14 => true
-  | 47, 15 => true
-  | 47, 21 => true
-  | 47, 45 => true
-  | 47, 49 => true
-  | 48, 3 => true
-  | 48, 9 => true
-  | 48, 10 => true
-  | 48, 16 => true
-  | 48, 22 => true
-  | 48, 45 => true
-  | 48, 46 => true
-  | 49, 4 => true
-  | 49, 5 => true
-  | 49, 11 => true
-  | 49, 17 => true
-  | 49, 23 => true
-  | 49, 46 => true
-  | 49, 47 => true
-  | _, _ => false
+  match u.val with
+  | 0 => v.val ∈ ({1, 4, 25, 30, 35, 40, 45} : Finset Nat)
+  | 1 => v.val ∈ ({0, 2, 26, 31, 36, 41, 46} : Finset Nat)
+  | 2 => v.val ∈ ({1, 3, 27, 32, 37, 42, 47} : Finset Nat)
+  | 3 => v.val ∈ ({2, 4, 28, 33, 38, 43, 48} : Finset Nat)
+  | 4 => v.val ∈ ({0, 3, 29, 34, 39, 44, 49} : Finset Nat)
+  | 5 => v.val ∈ ({6, 9, 25, 31, 37, 43, 49} : Finset Nat)
+  | 6 => v.val ∈ ({5, 7, 26, 32, 38, 44, 45} : Finset Nat)
+  | 7 => v.val ∈ ({6, 8, 27, 33, 39, 40, 46} : Finset Nat)
+  | 8 => v.val ∈ ({7, 9, 28, 34, 35, 41, 47} : Finset Nat)
+  | 9 => v.val ∈ ({5, 8, 29, 30, 36, 42, 48} : Finset Nat)
+  | 10 => v.val ∈ ({11, 14, 25, 32, 39, 41, 48} : Finset Nat)
+  | 11 => v.val ∈ ({10, 12, 26, 33, 35, 42, 49} : Finset Nat)
+  | 12 => v.val ∈ ({11, 13, 27, 34, 36, 43, 45} : Finset Nat)
+  | 13 => v.val ∈ ({12, 14, 28, 30, 37, 44, 46} : Finset Nat)
+  | 14 => v.val ∈ ({10, 13, 29, 31, 38, 40, 47} : Finset Nat)
+  | 15 => v.val ∈ ({16, 19, 25, 33, 36, 44, 47} : Finset Nat)
+  | 16 => v.val ∈ ({15, 17, 26, 34, 37, 40, 48} : Finset Nat)
+  | 17 => v.val ∈ ({16, 18, 27, 30, 38, 41, 49} : Finset Nat)
+  | 18 => v.val ∈ ({17, 19, 28, 31, 39, 42, 45} : Finset Nat)
+  | 19 => v.val ∈ ({15, 18, 29, 32, 35, 43, 46} : Finset Nat)
+  | 20 => v.val ∈ ({21, 24, 25, 34, 38, 42, 46} : Finset Nat)
+  | 21 => v.val ∈ ({20, 22, 26, 30, 39, 43, 47} : Finset Nat)
+  | 22 => v.val ∈ ({21, 23, 27, 31, 35, 44, 48} : Finset Nat)
+  | 23 => v.val ∈ ({22, 24, 28, 32, 36, 40, 49} : Finset Nat)
+  | 24 => v.val ∈ ({20, 23, 29, 33, 37, 41, 45} : Finset Nat)
+  | 25 => v.val ∈ ({0, 5, 10, 15, 20, 27, 28} : Finset Nat)
+  | 26 => v.val ∈ ({1, 6, 11, 16, 21, 28, 29} : Finset Nat)
+  | 27 => v.val ∈ ({2, 7, 12, 17, 22, 25, 29} : Finset Nat)
+  | 28 => v.val ∈ ({3, 8, 13, 18, 23, 25, 26} : Finset Nat)
+  | 29 => v.val ∈ ({4, 9, 14, 19, 24, 26, 27} : Finset Nat)
+  | 30 => v.val ∈ ({0, 9, 13, 17, 21, 32, 33} : Finset Nat)
+  | 31 => v.val ∈ ({1, 5, 14, 18, 22, 33, 34} : Finset Nat)
+  | 32 => v.val ∈ ({2, 6, 10, 19, 23, 30, 34} : Finset Nat)
+  | 33 => v.val ∈ ({3, 7, 11, 15, 24, 30, 31} : Finset Nat)
+  | 34 => v.val ∈ ({4, 8, 12, 16, 20, 31, 32} : Finset Nat)
+  | 35 => v.val ∈ ({0, 8, 11, 19, 22, 37, 38} : Finset Nat)
+  | 36 => v.val ∈ ({1, 9, 12, 15, 23, 38, 39} : Finset Nat)
+  | 37 => v.val ∈ ({2, 5, 13, 16, 24, 35, 39} : Finset Nat)
+  | 38 => v.val ∈ ({3, 6, 14, 17, 20, 35, 36} : Finset Nat)
+  | 39 => v.val ∈ ({4, 7, 10, 18, 21, 36, 37} : Finset Nat)
+  | 40 => v.val ∈ ({0, 7, 14, 16, 23, 42, 43} : Finset Nat)
+  | 41 => v.val ∈ ({1, 8, 10, 17, 24, 43, 44} : Finset Nat)
+  | 42 => v.val ∈ ({2, 9, 11, 18, 20, 40, 44} : Finset Nat)
+  | 43 => v.val ∈ ({3, 5, 12, 19, 21, 40, 41} : Finset Nat)
+  | 44 => v.val ∈ ({4, 6, 13, 15, 22, 41, 42} : Finset Nat)
+  | 45 => v.val ∈ ({0, 6, 12, 18, 24, 47, 48} : Finset Nat)
+  | 46 => v.val ∈ ({1, 7, 13, 19, 20, 48, 49} : Finset Nat)
+  | 47 => v.val ∈ ({2, 8, 14, 15, 21, 45, 49} : Finset Nat)
+  | 48 => v.val ∈ ({3, 9, 10, 16, 22, 45, 46} : Finset Nat)
+  | 49 => v.val ∈ ({4, 5, 11, 17, 23, 46, 47} : Finset Nat)
+  | _ => false
 
 /-- The table is symmetric (kernel decide over the quantified goal). -/
 theorem hsAdjB_symm : ∀ u v : Fin 50, hsAdjB u v = hsAdjB v u := by
@@ -407,203 +107,253 @@ so no three distinct vertices are pairwise adjacent. -/
 theorem hs_common_count_row0 : ∀ v : Fin 50, v.val ≠ 0 →
     (Finset.univ.filter (fun w => hsAdjB 0 w ∧ hsAdjB w v)).card
       = if hsAdjB 0 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row1 : ∀ v : Fin 50, v.val ≠ 1 →
     (Finset.univ.filter (fun w => hsAdjB 1 w ∧ hsAdjB w v)).card
       = if hsAdjB 1 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row2 : ∀ v : Fin 50, v.val ≠ 2 →
     (Finset.univ.filter (fun w => hsAdjB 2 w ∧ hsAdjB w v)).card
       = if hsAdjB 2 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row3 : ∀ v : Fin 50, v.val ≠ 3 →
     (Finset.univ.filter (fun w => hsAdjB 3 w ∧ hsAdjB w v)).card
       = if hsAdjB 3 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row4 : ∀ v : Fin 50, v.val ≠ 4 →
     (Finset.univ.filter (fun w => hsAdjB 4 w ∧ hsAdjB w v)).card
       = if hsAdjB 4 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row5 : ∀ v : Fin 50, v.val ≠ 5 →
     (Finset.univ.filter (fun w => hsAdjB 5 w ∧ hsAdjB w v)).card
       = if hsAdjB 5 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row6 : ∀ v : Fin 50, v.val ≠ 6 →
     (Finset.univ.filter (fun w => hsAdjB 6 w ∧ hsAdjB w v)).card
       = if hsAdjB 6 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row7 : ∀ v : Fin 50, v.val ≠ 7 →
     (Finset.univ.filter (fun w => hsAdjB 7 w ∧ hsAdjB w v)).card
       = if hsAdjB 7 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row8 : ∀ v : Fin 50, v.val ≠ 8 →
     (Finset.univ.filter (fun w => hsAdjB 8 w ∧ hsAdjB w v)).card
       = if hsAdjB 8 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row9 : ∀ v : Fin 50, v.val ≠ 9 →
     (Finset.univ.filter (fun w => hsAdjB 9 w ∧ hsAdjB w v)).card
       = if hsAdjB 9 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row10 : ∀ v : Fin 50, v.val ≠ 10 →
     (Finset.univ.filter (fun w => hsAdjB 10 w ∧ hsAdjB w v)).card
       = if hsAdjB 10 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row11 : ∀ v : Fin 50, v.val ≠ 11 →
     (Finset.univ.filter (fun w => hsAdjB 11 w ∧ hsAdjB w v)).card
       = if hsAdjB 11 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row12 : ∀ v : Fin 50, v.val ≠ 12 →
     (Finset.univ.filter (fun w => hsAdjB 12 w ∧ hsAdjB w v)).card
       = if hsAdjB 12 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row13 : ∀ v : Fin 50, v.val ≠ 13 →
     (Finset.univ.filter (fun w => hsAdjB 13 w ∧ hsAdjB w v)).card
       = if hsAdjB 13 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row14 : ∀ v : Fin 50, v.val ≠ 14 →
     (Finset.univ.filter (fun w => hsAdjB 14 w ∧ hsAdjB w v)).card
       = if hsAdjB 14 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row15 : ∀ v : Fin 50, v.val ≠ 15 →
     (Finset.univ.filter (fun w => hsAdjB 15 w ∧ hsAdjB w v)).card
       = if hsAdjB 15 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row16 : ∀ v : Fin 50, v.val ≠ 16 →
     (Finset.univ.filter (fun w => hsAdjB 16 w ∧ hsAdjB w v)).card
       = if hsAdjB 16 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row17 : ∀ v : Fin 50, v.val ≠ 17 →
     (Finset.univ.filter (fun w => hsAdjB 17 w ∧ hsAdjB w v)).card
       = if hsAdjB 17 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row18 : ∀ v : Fin 50, v.val ≠ 18 →
     (Finset.univ.filter (fun w => hsAdjB 18 w ∧ hsAdjB w v)).card
       = if hsAdjB 18 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row19 : ∀ v : Fin 50, v.val ≠ 19 →
     (Finset.univ.filter (fun w => hsAdjB 19 w ∧ hsAdjB w v)).card
       = if hsAdjB 19 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row20 : ∀ v : Fin 50, v.val ≠ 20 →
     (Finset.univ.filter (fun w => hsAdjB 20 w ∧ hsAdjB w v)).card
       = if hsAdjB 20 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row21 : ∀ v : Fin 50, v.val ≠ 21 →
     (Finset.univ.filter (fun w => hsAdjB 21 w ∧ hsAdjB w v)).card
       = if hsAdjB 21 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row22 : ∀ v : Fin 50, v.val ≠ 22 →
     (Finset.univ.filter (fun w => hsAdjB 22 w ∧ hsAdjB w v)).card
       = if hsAdjB 22 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row23 : ∀ v : Fin 50, v.val ≠ 23 →
     (Finset.univ.filter (fun w => hsAdjB 23 w ∧ hsAdjB w v)).card
       = if hsAdjB 23 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row24 : ∀ v : Fin 50, v.val ≠ 24 →
     (Finset.univ.filter (fun w => hsAdjB 24 w ∧ hsAdjB w v)).card
       = if hsAdjB 24 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row25 : ∀ v : Fin 50, v.val ≠ 25 →
     (Finset.univ.filter (fun w => hsAdjB 25 w ∧ hsAdjB w v)).card
       = if hsAdjB 25 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row26 : ∀ v : Fin 50, v.val ≠ 26 →
     (Finset.univ.filter (fun w => hsAdjB 26 w ∧ hsAdjB w v)).card
       = if hsAdjB 26 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row27 : ∀ v : Fin 50, v.val ≠ 27 →
     (Finset.univ.filter (fun w => hsAdjB 27 w ∧ hsAdjB w v)).card
       = if hsAdjB 27 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row28 : ∀ v : Fin 50, v.val ≠ 28 →
     (Finset.univ.filter (fun w => hsAdjB 28 w ∧ hsAdjB w v)).card
       = if hsAdjB 28 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row29 : ∀ v : Fin 50, v.val ≠ 29 →
     (Finset.univ.filter (fun w => hsAdjB 29 w ∧ hsAdjB w v)).card
       = if hsAdjB 29 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row30 : ∀ v : Fin 50, v.val ≠ 30 →
     (Finset.univ.filter (fun w => hsAdjB 30 w ∧ hsAdjB w v)).card
       = if hsAdjB 30 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row31 : ∀ v : Fin 50, v.val ≠ 31 →
     (Finset.univ.filter (fun w => hsAdjB 31 w ∧ hsAdjB w v)).card
       = if hsAdjB 31 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row32 : ∀ v : Fin 50, v.val ≠ 32 →
     (Finset.univ.filter (fun w => hsAdjB 32 w ∧ hsAdjB w v)).card
       = if hsAdjB 32 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row33 : ∀ v : Fin 50, v.val ≠ 33 →
     (Finset.univ.filter (fun w => hsAdjB 33 w ∧ hsAdjB w v)).card
       = if hsAdjB 33 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row34 : ∀ v : Fin 50, v.val ≠ 34 →
     (Finset.univ.filter (fun w => hsAdjB 34 w ∧ hsAdjB w v)).card
       = if hsAdjB 34 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row35 : ∀ v : Fin 50, v.val ≠ 35 →
     (Finset.univ.filter (fun w => hsAdjB 35 w ∧ hsAdjB w v)).card
       = if hsAdjB 35 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row36 : ∀ v : Fin 50, v.val ≠ 36 →
     (Finset.univ.filter (fun w => hsAdjB 36 w ∧ hsAdjB w v)).card
       = if hsAdjB 36 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row37 : ∀ v : Fin 50, v.val ≠ 37 →
     (Finset.univ.filter (fun w => hsAdjB 37 w ∧ hsAdjB w v)).card
       = if hsAdjB 37 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row38 : ∀ v : Fin 50, v.val ≠ 38 →
     (Finset.univ.filter (fun w => hsAdjB 38 w ∧ hsAdjB w v)).card
       = if hsAdjB 38 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row39 : ∀ v : Fin 50, v.val ≠ 39 →
     (Finset.univ.filter (fun w => hsAdjB 39 w ∧ hsAdjB w v)).card
       = if hsAdjB 39 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row40 : ∀ v : Fin 50, v.val ≠ 40 →
     (Finset.univ.filter (fun w => hsAdjB 40 w ∧ hsAdjB w v)).card
       = if hsAdjB 40 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row41 : ∀ v : Fin 50, v.val ≠ 41 →
     (Finset.univ.filter (fun w => hsAdjB 41 w ∧ hsAdjB w v)).card
       = if hsAdjB 41 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row42 : ∀ v : Fin 50, v.val ≠ 42 →
     (Finset.univ.filter (fun w => hsAdjB 42 w ∧ hsAdjB w v)).card
       = if hsAdjB 42 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row43 : ∀ v : Fin 50, v.val ≠ 43 →
     (Finset.univ.filter (fun w => hsAdjB 43 w ∧ hsAdjB w v)).card
       = if hsAdjB 43 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row44 : ∀ v : Fin 50, v.val ≠ 44 →
     (Finset.univ.filter (fun w => hsAdjB 44 w ∧ hsAdjB w v)).card
       = if hsAdjB 44 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row45 : ∀ v : Fin 50, v.val ≠ 45 →
     (Finset.univ.filter (fun w => hsAdjB 45 w ∧ hsAdjB w v)).card
       = if hsAdjB 45 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row46 : ∀ v : Fin 50, v.val ≠ 46 →
     (Finset.univ.filter (fun w => hsAdjB 46 w ∧ hsAdjB w v)).card
       = if hsAdjB 46 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row47 : ∀ v : Fin 50, v.val ≠ 47 →
     (Finset.univ.filter (fun w => hsAdjB 47 w ∧ hsAdjB w v)).card
       = if hsAdjB 47 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row48 : ∀ v : Fin 50, v.val ≠ 48 →
     (Finset.univ.filter (fun w => hsAdjB 48 w ∧ hsAdjB w v)).card
       = if hsAdjB 48 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 theorem hs_common_count_row49 : ∀ v : Fin 50, v.val ≠ 49 →
     (Finset.univ.filter (fun w => hsAdjB 49 w ∧ hsAdjB w v)).card
       = if hsAdjB 49 v then 0 else 1 := by
-  decide
+  intro v
+  fin_cases v <;> decide
 
 /-- The common-neighbor counts: 7 on the diagonal, 0 for adjacent, 1 for
 non-adjacent distinct pairs (SRG parameters (50, 7, 0, 1)). -/
