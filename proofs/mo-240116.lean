@@ -705,7 +705,7 @@ theorem hsA_apply (u v : Fin 50) :
 /-- The row count: each vertex has exactly 7 neighbors (finite check). -/
 theorem hs_row_count (u : Fin 50) :
     (Finset.univ.filter (fun v => hsAdjB u v)).card = 7 := by
-  fin_cases u <;> decide
+  fin_cases u <;> simp [hsAdjB] <;> decide
 
 /-- The common-neighbor counts: 6, 0 or 1 (SRG parameters (50, 7, 0, 1)). -/
 /-! ### The feasible matrix and the objective -/
