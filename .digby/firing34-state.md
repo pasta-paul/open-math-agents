@@ -19,3 +19,6 @@ Firing 33's ls-remote used `head -12` and truncated the 14-branch list — `oma/
 1. Fresh probes (SEARCH/PENDING/REJECTS).
 2. Check PR #209539 verdict: if REJECTED → fix same file, push to SAME PR. If still open → file the NEXT submission (priority (a) `tools/oma.sh next --kind known`).
 3. Worktrees: `mo-wt` (in-project, @ 1abffbda3 + setup done) and `mo-pr` (PR branch) exist in the project worktree — /tmp worktrees are wiped between commands.
+
+## AUDIT FIX (14:20Z): PR #209539 now carries the SPLIT KERNEL
+Independent review found the PR carried the unified 572-line proof, not the split kernel the request demanded. Fixed: commit `3c035a4cf476` pushed to `oma/mo-240116-pasta-paul` — the file is byte-identical to `1abffbda3`'s (both sha256 `d1a2fb0a7afb56b00c1cf873ee771e14277b95462274610949ffc54882f09e06`; 915 lines, 50 per-row `hs_common_count_rowN` theorems, 0 sorry). `LSREMOTE_EXIT: 0`. The checker bot's rejection (`**REJECTED**: does not compile`, run 47659160066) re-runs on this push.
