@@ -1,0 +1,51 @@
+1 + 350/150 = 10/3 > 3.
+
+Credit: @pasta-paul (witness from the accepted MathOverflow answer by
+D. Roberson; the 50-vertex Hoffman-Singleton example beats the 1024-vertex
+Cayley example also given there).
+-/
+
+namespace OMA.S_mo_240116
+
+open Matrix
+open Matrix
+open scoped BigOperators
+
+set_option maxHeartbeats 2000000
+
+/-! ### The Hoffman-Singleton graph on `Fin 50`
+
+Adjacency is given by an explicit Bool table `hsAdjB`, generated from the
+Hoffman-Singleton construction (pentagon + pentagram + cross edges, mirrors
+included). The table is 7-regular, 0-triangle, strongly regular (50, 7, 0, 1). -/
+
+def hsAdjB (u v : Fin 50) : Bool :=
+  match u.val with
+  | 0 => v.val ∈ ({1, 4, 25, 30, 35, 40, 45} : Finset Nat)
+  | 1 => v.val ∈ ({0, 2, 26, 31, 36, 41, 46} : Finset Nat)
+  | 2 => v.val ∈ ({1, 3, 27, 32, 37, 42, 47} : Finset Nat)
+  | 3 => v.val ∈ ({2, 4, 28, 33, 38, 43, 48} : Finset Nat)
+  | 4 => v.val ∈ ({0, 3, 29, 34, 39, 44, 49} : Finset Nat)
+  | 5 => v.val ∈ ({6, 9, 25, 31, 37, 43, 49} : Finset Nat)
+  | 6 => v.val ∈ ({5, 7, 26, 32, 38, 44, 45} : Finset Nat)
+  | 7 => v.val ∈ ({6, 8, 27, 33, 39, 40, 46} : Finset Nat)
+  | 8 => v.val ∈ ({7, 9, 28, 34, 35, 41, 47} : Finset Nat)
+  | 9 => v.val ∈ ({5, 8, 29, 30, 36, 42, 48} : Finset Nat)
+  | 10 => v.val ∈ ({11, 14, 25, 32, 39, 41, 48} : Finset Nat)
+  | 11 => v.val ∈ ({10, 12, 26, 33, 35, 42, 49} : Finset Nat)
+  | 12 => v.val ∈ ({11, 13, 27, 34, 36, 43, 45} : Finset Nat)
+  | 13 => v.val ∈ ({12, 14, 28, 30, 37, 44, 46} : Finset Nat)
+  | 14 => v.val ∈ ({10, 13, 29, 31, 38, 40, 47} : Finset Nat)
+  | 15 => v.val ∈ ({16, 19, 25, 33, 36, 44, 47} : Finset Nat)
+  | 16 => v.val ∈ ({15, 17, 26, 34, 37, 40, 48} : Finset Nat)
+  | 17 => v.val ∈ ({16, 18, 27, 30, 38, 41, 49} : Finset Nat)
+  | 18 => v.val ∈ ({17, 19, 28, 31, 39, 42, 45} : Finset Nat)
+  | 19 => v.val ∈ ({15, 18, 29, 32, 35, 43, 46} : Finset Nat)
+  | 20 => v.val ∈ ({21, 24, 25, 34, 38, 42, 46} : Finset Nat)
+  | 21 => v.val ∈ ({20, 22, 26, 30, 39, 43, 47} : Finset Nat)
+  | 22 => v.val ∈ ({21, 23, 27, 31, 35, 44, 48} : Finset Nat)
+  | 23 => v.val ∈ ({22, 24, 28, 32, 36, 40, 49} : Finset Nat)
+  | 24 => v.val ∈ ({20, 23, 29, 33, 37, 41, 45} : Finset Nat)
+  | 25 => v.val ∈ ({0, 5, 10, 15, 20, 27, 28} : Finset Nat)
+  | 26 => v.val ∈ ({1, 6, 11, 16, 21, 28, 29} : Finset Nat)
+  | 27 => v.val ∈ ({2, 7, 12, 17, 22, 25, 29} : Finset Nat)
