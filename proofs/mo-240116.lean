@@ -983,3 +983,4 @@ end OMA.S_mo_240116
 set_option maxHeartbeats 2000000 in
 theorem OMA.solution : type_of% @OMA.S_mo_240116.main :=
   OMA.S_mo_240116.solution'
+-- no-op: retrigger checker (fix e8521c5e6 had no check run as of 2026-12-08T13:55Z)
