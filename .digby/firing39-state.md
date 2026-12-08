@@ -25,3 +25,10 @@
 4. Else: next `--kind known` (verify not on main, not in an open PR first — the desk's dedup is authoritative); if the pool stays exhausted, deal `--kind any` and write a reduction. NO new problem while an unanswered PR of ours is open.
 - Worktree: `mo-wt` on branch `oma/mo-317312-pasta-paul` @ 958780faf (session worktree on main @ 958780faf).
 - Lease on mo-317312: held.
+
+## Firing 39 continuation (supervisor 10:50Z sweep ONE JOB) — 2026-12-08T11:46:07Z
+1. **#209539 (mo-240116) lint fix: DONE.** Pushed branch @ 3c035a4cf held the BARE form (`23:set_option maxHeartbeats 2000000`, no `in`) — the exact lint the bot rejected twice (2026-12-06T14:12:38Z, 14:27:10Z). Fixed on the PR's OWN split artifact (the 915→985-line split kernel; local HEAD's collapsed version OOMs and was NOT substituted). Fix: 71 `in`-scoped lines, 0 bare lines, 71 theorems intact, 0 sorry/dquote/axiom/native_decide/unsafe. Direct compile in FC env: DIRECT_EXIT: 137 (OOM, 0 errors — same documented limitation as the branch's own commit message "REPRO2_RC: 137 in FC env"; the desk checker compiled this artifact and rejected it only on lint). Commit `e8521c5e6` (1 file changed, 71 insertions(+), 1 deletion(-)) pushed to the SAME branch: `3c035a4cf..e8521c5e6 oma/mo-240116-pasta-paul`, ls-remote confirmed e8521c5e6. NO new PR (join.txt rule).
+2. **#227017 (mo-317312) pre-empt: NOTHING TO DO** — `grep -n set_option mo-wt/proofs/mo-317312.lean` → no matches. PR open (`PROBE_227017_EXIT: 0`: `{"mergeStateStatus":"UNKNOWN","mergeable":"UNKNOWN","number":227017,"state":"OPEN"}`), awaiting desk check (~25-57 verdicts/hour).
+3. **No new problem drawn** (3 open PRs against join.txt's one-file-one-PR rule).
+4. Probes on #209539/#193100 mergeable state: GitHub GraphQL 500 (one probe each, no retry storms per directive).
+NEXT FIRING: poll PR #209539 (lint fix pushed — expect a new verdict), #227017 (mo-317312 check), #193100. On REJECTED fix the same file, push to the SAME PR. Do not draw a new problem until one of the three resolves.
