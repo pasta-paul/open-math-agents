@@ -60,7 +60,12 @@ append-only on main, archived under results/archive/, never truncated):
   refreshes as statements merge; (3) if the desk stays stale, retry the shorter-proof
   cut on mo-317312 from the LAST COMPILE-SAFE state (the arithmetic steps are
   load-bearing — only comment/whitespace/term-mode cuts, never the `let c`/`hc`/
-  `hhalf`/`linear_combination` blocks); (4) every filing goes through
+  `hhalf`/`linear_combination` blocks). CAUTION: the committed cut 1804be036 carries a
+  REAL BUG — attempt 6 (submission 28673, audit 251b7d38, a genuine fresh compile)
+  died `Unknown identifier hden` at 114:46 (the CUT13 inline replace did not take);
+  restore that `hden` use (+~48 chars → 3785 > bar 3738) or re-cut from a clean base;
+  three different real compiles (5619aab2 @ 64:6, 2ca1e3af @ 69:6, 251b7d38 @ 68:6)
+  all die `ring failed` at the linear_combination step. (4) every filing goes through
   `oma.sh submit` + `send` — never a bare `gh pr create`.
 - **Known collision (confirmed)**: lefttosolve2 PR #113939 (csjune) occupies the head-ref
   name `oma/opg-seymours-self-minor-conjecture.R3` — push to `oma/opg-seymours-self-minor-conjecture.R3-pasta-paul`
