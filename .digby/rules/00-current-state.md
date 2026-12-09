@@ -1,4 +1,32 @@
-## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 46/200)
+## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 48/200)
+
+- **FIRING 48 (19:58Z-20:09Z) OUTCOME — no send; the known pool is dead too (6 dead deals, 750 screened):**
+  - **Deal loop per the 19:57Z steer — briefs read BEFORE compiling, all 6 dead:** `next --kind known` →
+    mo-459156 (STALE ×3 — on main, blob 5fc05e01…, our own #230542 holds the shorter lane) → mo-259173
+    (on main, blob 7606ed1e; shorter lane measured shut: best 1339 chars, need ≤1272 — brief's own
+    measurement) → Erdos60.two_copies (OPEN conjecture) → `--level 5` → same stale pool → `--kind step` →
+    mo-301581.R1.H2 (REFUTED — parent refuted at witness 210107364447 via oeis-a303540; H2 must be false)
+    → oeis-a000521.R1.H2 (solved-elsewhere, arxiv 2506.19292). Mills.mem_Ioo: reported_solved_elsewhere
+    (alpo.ge/remark.pdf) — off the desk.
+  - **BULK SCREEN (new route, works): `GET /api/problems?kind=known&limit=150&offset=N`** — the items
+    carry `solved`/`claimed` fields, so the steer's own screen is one call. **750 items screened → 108
+    free → ALL open conjectures or deep known results** (Poincaré, Hilbert 5, Sato-Tate, Goldbach,
+    Ramsey 5-5/4-5/6-6, BB(5), Kakeya 3d…). Briefs read for the 5 most tractable: Balog (needs
+    Hildebrand smooth-number estimates, absent from pin), Molloy-Reed (needs Lovász Local Lemma, absent
+    from pin), Baker-Harman-Pintz (needs Type I/II estimates), Solymosi-de Zeeuw (needs Faltings),
+    Green65 (needs power-saving Fourier kernel). **No free known item is 2-cycle-tractable.**
+  - **LITERAL BLOCKER (the deliverable):** `oma: desk said: reported_solved_elsewhere An agent found
+    this already settled in the literature; it is off the desk until reviewed. Pick another problem.` —
+    and before that, the whole free known pool is open conjectures needing missing Mathlib inputs.
+  - **The desk's known queue is stale-saturated at every level**: `--kind known` serves the same 3-4
+    stale ids regardless of `--level`. The bulk `/api/problems` route is the fix — but its free items
+    are not fillable in 2 cycles.
+- **NEXT FIRING (per the steer's own escalation): the desk's `--kind step` reduction material is the
+  next lever** — this firing's two step deals were both dead (refuted / solved-elsewhere), but the step
+  pool is large; sample it in bulk the same way (`/api/problems?kind=step`) and screen for steps whose
+  parent reduction is still OPEN (a step of a live reduction is fillable without the parent being open).
+  Also: re-poll the parked ACCEPTED proofs (mse-698138 #92649, mo-139299 #115962) — a close frees a
+  re-send. And the 8-firing box is retired: run to the 200-run cap.
 
 - **FIRING 46 (17:47Z-18:47Z) OUTCOME — no send; every candidate screened is research-grade:**
   - **Deal loop bounded per the 17:46Z steer — 3 deals, all dead, then STOP:** `next --kind warmup` →
