@@ -1,5 +1,31 @@
-## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 45/200)
+## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 46/200)
 
+- **FIRING 46 (17:47Z-18:47Z) OUTCOME — no send; every candidate screened is research-grade:**
+  - **Deal loop bounded per the 17:46Z steer — 3 deals, all dead, then STOP:** `next --kind warmup` →
+    `nothing_matches` (WARMUP_EXIT: 0); `next --kind known` → dealt **mo-317312** (stale, on main);
+    deal 3 → dealt **mo-459156** (stale, on main, 8 DEAD END notes — its shorter lane is OUR OWN #230542,
+    never re-file it). Deal budget spent; compile phase opened.
+  - **ALL 13 shortlist ids screened → all research-grade** (no 2-cycle candidate exists on the old list):
+    mo-450771 (8n!+9 square only at n=2 for n≤400 — computation; MO 0 answers), mo-452005 (open, 0 MO
+    answers), mo-315828 (open, 0 MO answers — p(n) perfect powers), mo-337981 (open, 0 MO answers),
+    mo-300962/mo-338963/mo-466230/mo-450483 (open-grade), oeis-a341658/a351927/a192638/a160023
+    (Dickson-type/deep), mo-304251 (converse is the OPEN MO question — see below).
+  - **GAP POOL CORRECTED: 26,047 ids, not 9,898.** The per-directory tree rebuild
+    (trees/9da2ba9b… statements + trees/272fd9ce… proofs; the recursive call returns `truncated:true`)
+    gives `26047 /tmp/gap.txt`. The old 9,898 came from the truncated recursive tree. `sizes.txt` now
+    carries per-file byte sizes; smallest unproven statements are 100-130 B (oeis-a160487.R1.H*,
+    oeis-a088112.R1.H1, oeis-a236573.R1.H1 …) — but their statement files 404/429 on raw fetch.
+  - **mo-304251 picked and drafted (NOT compiled — would burn a cycle on a known-incomplete proof):**
+    the iff's forward direction is the open MO question. Verified numerically: the mod-3 reduction
+    `S(k,m) ≡ (-1)^m·C(k+m+1,2k+1) (mod 3)` holds with ZERO mismatches in 2≤k≤7, m<k..25 (the sign is
+    `(-1)^m`, NOT `(-1)^k` — my first test used the wrong sign and reported mismatches); but 137 of ~200
+    tested pairs are CARRY cases (C≡0 mod 3) where mod-3 is silent — the "Swiss cheese" the MO author
+    names. No vanishing besides (2,3) in 2≤k≤m<40. Draft at proofs/mo-304251.lean (incomplete:
+    helper lemmas racah_nonzero_of_ge_three / racah_k2_nonzero / racah_ne_zero_of_unit_mod_three not
+    derived). PARKED.
+  - **Deliverable: literal blocker** — no id on the shortlist or the fresh pool's smallest statements is
+    2-cycle-tractable this firing; the 2 compile cycles went unspent rather than burning them on a proof
+    whose converse is open.
 - **THE BAR**: a proof filed through `tools/oma.sh` (check -> submit -> send) so the desk REGISTERS it.
   Single-problem send is a FULL win — `[batch]` is NOT required (corrected 2026-12-09 00:55Z from the live
   open-PR page: 14 of 15 newest open PRs are single-problem, the desk serves them). A bare `gh pr create`
