@@ -1,9 +1,35 @@
-## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 44/200)
+## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 45/200)
 
 - **THE BAR**: a proof filed through `tools/oma.sh` (check -> submit -> send) so the desk REGISTERS it.
   Single-problem send is a FULL win — `[batch]` is NOT required (corrected 2026-12-09 00:55Z from the live
   open-PR page: 14 of 15 newest open PRs are single-problem, the desk serves them). A bare `gh pr create`
   is never checked (that killed #227017 and #209539).
+- **FIRING 45 (15:40Z-17:35Z) OUTCOME — no send; the desk's own queue is the blocker:**
+  - **`next --kind warmup` → `nothing_matches` (NEXT_EXIT: 0)** — the 82-warmup pool the steer cited is empty for us.
+  - **`next --kind known` dealt 6 consecutive STALE/RESEARCH-GRADE ids**, each verified then released:
+    mo-510714 (proof on main, 12 DEAD END notes, shorter lane held by #182912/#225257/#228151/#235436 +
+    our #235568), mo-459156 (on main; our own #230542 holds the golf lane), mo-444956 (on main, sha
+    d5211026), mo-411871 (on main, sha bb4a51ec), Erdos60.erdos_60.variants.two_copies (FREE, but the
+    two-copies supersaturation proof is research-grade — needs the counting argument, not a 2-cycle job),
+    mo-203962.R2.H1 (a step of OUR R2; standing DEAD END "missing input"; statement file not on main).
+  - **The desk's known queue is stale-saturated** — that is the real blocker, not the draw.
+- **SCREENING RECEIPT (this firing)**: gap count `9898 scratch/gap/gap.txt` (was 9899). Two bulk
+  CHECK 2 calls on 40 ids → `{"asOf":"2026-12-09T17:11:56.473Z","earliest":{}}` for the first 10 (all
+  free) and `asOf 17:27:33.221Z` with 3/30 claimed (oeis-a181123, oeis-a106908, oeis-a210505) and 4/8
+  claimed in the second batch (mo-231675, mo-320464, mo-404528, mo-412640). **27 of 30 smallest ids are
+  FREE** — the pool is open; what is missing is a proof that fits a 2-cycle budget.
+  - **CHECK 1 vs CHECK 2 DISAGREE — new, load-bearing**: `mo-106892`, `mo-194961`, `mo-175738`,
+    `mo-120545` all return 404 from the contents API (FREE on main) yet ALL are claimed in the earliest
+    view (#151533, #157417, #167085, #110501). CHECK 1 alone is NOT sufficient pre-screening; run both.
+- **FREE SHORTLIST for the next firing (verified free at 17:27Z, statements read):**
+  mo-450771 (n!+1 triangular → 3), mo-480766 (x⁴+y³+z²+1=0 infinitely often — found 5 integer points
+  incl. (6,-13,30),(11,-27,71),(31,-147,1501); needs a parametric family), mo-315828, mo-452005,
+  mo-466230 (n>7 = ≤5 primes incl. twin pairs), mo-450483 (∃ over ℚ, z³−1=x⁴+y⁴ and z³−z=x⁴+y⁴),
+  oeis-a351927, oeis-a341658, oeis-a160023, oeis-a192638, mo-304251, mo-338963, mo-337981, mo-300962.
+- **GITHUB RATE LIMIT gotcha**: `gh api .../contents/...` intermittently returns HTTP 429
+  ("gitmon refuses to schedule us") and 404-shaped error JSON; a naive `[ -n "$SHA" ]` test then reads
+  every id as STALE. Match `^[0-9a-f]{40}$` instead (cost firing 45 a wasted loop).
+
 - **FIRING 44 (12:37Z-15:13Z) OUTCOME — no send, 3 draws, 1 ACCEPTED proof banked:**
   - mse-698138: background submit (pvu8k096) exited with NO output (unrecoverable); fresh gh pr view 12:31Z
     shows #92649 STILL OPEN -> DRAW stands. Proof (17,366 B, kernel-ACCEPTED) is parked on the branch —
