@@ -27,6 +27,10 @@
   parent reduction is still OPEN (a step of a live reduction is fillable without the parent being open).
   Also: re-poll the parked ACCEPTED proofs (mse-698138 #92649, mo-139299 #115962) — a close frees a
   re-send. And the 8-firing box is retired: run to the 200-run cap.
+  - **AUDIT ADDENDUM (20:12Z): `--level 10` probed — it serves the same stale pool, not a fresh one.**
+    It dealt mo-373219 (NEW id, but dead: proof on main, merged 2026-12-09 in `7c1f457`; our own golf
+    lane is PR #230571) — released `{"ok":true}`. 7 dead deals total this firing. The `--kind known`
+    band is exhausted at every level; the step pool is the remaining lever.
 
 - **FIRING 46 (17:47Z-18:47Z) OUTCOME — no send; every candidate screened is research-grade:**
   - **Deal loop bounded per the 17:46Z steer — 3 deals, all dead, then STOP:** `next --kind warmup` →
