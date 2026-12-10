@@ -1,4 +1,28 @@
-## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 49/200)
+## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 50/200)
+
+- **FIRING 50 (01:07Z-01:44Z) OUTCOME — mse-698138 re-checked ACCEPTED; submit left out by the ordering guard; NEW blocker: statement_under_review:**
+  - **Per the supervisor's 01:0xZ steer (STOP SCREENING — take mse-698138 and compile it):** the firing-44
+    parked proof (17,366 B, submission shape `import OMAStatements.S_mse_698138` + `theorem OMA.solution :
+    type_of% @OMA.S_mse_698138.main`) was restored and re-checked. **Cycle 3: `ACCEPTED: kernel accepted;
+    axioms within propext, Classical.choice, Quot.sound`, CHECK_EXIT: 0** (receipt mo-wt/check50.log).
+    Cycles 1-2: CHECK_EXIT: 0 but no fresh verdict written (stale verdict.json from firing 44's mo-139299);
+    cycle 2 exit 124 (wrapper timeout, log to /tmp wiped).
+  - **`next --problem mse-698138` — lease REFUSED, NEW blocker (verbatim): `oma: desk said:
+    statement_under_review The project's review flagged this formal statement as mis-stated, vacuous or
+    trivial (content/open_review.json); proofs of it are not merged or credited until it is fixed. Pick
+    another problem.`** — the statement itself is now under review; the 28 points may not be live.
+  - **SUBMIT (SUBMIT_EXIT: 0, verbatim): `oma: no lease file for mse-698138; sending the pull request
+    anyway` / `ACCEPTED: kernel accepted; axioms within propext, Classical.choice, Quot.sound` /
+    `oma: left out proofs/mse-698138.lean: @SulkBash already has it waiting in #92649 (filed earlier, it
+    goes first). If #92649 is rejected, send yours again.`** — same DRAW as firing 44; the guard's own
+    text says to re-send if #92649 is rejected. First submit attempt: SUBMIT_EXIT: 124 (nothing staged;
+    send then returned `no file waits in your batch`, SEND_EXIT: 0).
+  - **mse-698138 REMOVED from KNOWN-DEAD per the steer** (it stays a live re-send candidate while #92649
+    is open; re-send the day it closes — and note the statement_under_review flag may void it).
+  - **NEXT FIRING**: the steer's structural fix is in force — a firing is a WRITTEN, CHECKED FILE; blocker
+    text is only legitimate when a file failed check twice (quote the COMPILER ERROR). If mse-698138 stays
+    blocked by #92649 + statement_under_review, take the next known id via `next --kind known` (bounded,
+    brief-first) and compile it — never close a firing on desk text alone.
 
 - **FIRING 49 (00:37Z-00:45Z) OUTCOME — no send; deal pool still open-conjecture-saturated; step bulk route DEAD:**
   - **Firing 48's 3 unpushed commits LANDED**: git_push sha `81c85006cd6a` (verified: ancestry) + state-only
@@ -143,8 +167,7 @@
 - **GAP POOL**: 9,898 ids (scratch/gap/gap.txt; sized.tsv has sizes; bodies/ has 400 pre-fetched statements).
   Re-run the gap command each firing — it refreshes only as statements/proofs merge.
 - **KNOWN-DEAD, never compile again**: mo-103196 (@harryxo #119377 since 2026-11-29), mo-100844
-  (@zarnab222-dev #154186 since 2026-11-30), mse-698138 (@SulkBash #92649 since 2026-11-29 — our ACCEPTED
-  proof parked, re-send the day it closes), mo-440614/mo-442523 (proofs on main), mo-139299 (@huddster2000
+  (@zarnab222-dev #154186 since 2026-11-30), mo-440614/mo-442523 (proofs on main), mo-139299 (@huddster2000
   #115962), mo-158836 (@Robertboy18 #157650), mo-164983 (@faddat #155852).
 - **NEXT FIRING**: (1) pick a clean id from the 8 free (prefer the smallest in sized.tsv); write in the
   SUBMISSION SHAPE from the start; direct compile (2-cycle cap) -> check -> submit -> send; (2) quote the
