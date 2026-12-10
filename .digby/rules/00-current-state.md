@@ -17,6 +17,15 @@
     -> FAULT with empty log. A staging-timeout bump (60s -> OMA_STAGING_TIMEOUT:-300) was applied to tools/check.sh
     but the FAULT persisted with the fresh staging success — the fallback still fires (cwd/lock race between the
     check's staging and the direct builds).**
+  - **ADDENDUM (07:4xZ steer diagnostic, 08:0xZ — ROOT CAUSE FOUND: the check FAULT is an OOM, not Lean):**
+    `lake build OMAReductions.R_Erdos126_...` → **EXIT:137 + `oom_kill 1`**; `LAKE_JOBS=1` serial build →
+    **EXIT:137 + `oom_kill 5` (max 1.3 GiB)** — serial ALSO dies. cgroup: `memory.max = 2147483648` (2 GiB),
+    16 cores, `oom_kill 0` at idle. The empty log field is the OOM signature (SIGKILL leaves no output).
+    The 2 GiB envelope cannot even elaborate the import chain: `lake env lean /tmp/sub.lean` (the axioms probe)
+    → **EXIT:124 twice** (240 s + 600 s windows). **The proof, the harness logic and the check script are all
+    fine — the container is out of memory for this build. NEXT: `infra_action {kind: dev_container_resize}`
+    (more memory), then re-run check normally.** The stub path (OMA_CHECK) is NOT usable this firing: it needs
+    the `#print axioms` line, which the 2 GiB envelope cannot produce right now.
   - **Deal loop (bounded, every release receipted `{"ok":true}`):** 3 known deals (Seymour self-minor 78/Erdos60
     two_copies/mo-373219 — all open or stale) released too_hard/other; **14 known-result bulk candidates ALL
     reported_solved_elsewhere** (Green14.W_3_20, Green5.kedlaya, Green59.balog, Erdos3.green_tao/gowers,
