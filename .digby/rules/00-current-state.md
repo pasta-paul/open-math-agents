@@ -1,3 +1,32 @@
+## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 53/200)
+
+- **FIRING 53 (09:00Z-09:0xZ) OUTCOME — the steer's deliverable: the nested-cgroup numbers + the AXIOMS_EXIT code. The id is CLOSED as envelope-blocked; the resize retry is DROPPED:**
+  - **NESTED-CGROUP CONTRADICTION RESOLVED (per the 08:5xZ steer — all four lines quoted): `cat /proc/self/cgroup`
+    → `0::/` — the process runs at the ROOT cgroup; there is NO nested cgroup with a smaller limit.
+    `memory.max = 2147483648` (2 GiB — this IS the limit lake build runs under; the top-level number is NOT
+    noise). `memory.current = 11943936` (idle, 11.9 MB). `memory.events = low 0 high 0 max 0 oom 0 oom_kill 0
+    …` (clean slate). The firing-51 "contradiction" was MY MISREADING: `memory.events`' `max` field is a
+    COUNTER of max-limit hits, not a byte value — I conflated it with `/usr/bin/time -v`'s "Maximum resident
+    set size" (~1.3 GiB RSS). RSS ≠ cgroup footprint (page cache + concurrent lean workers push past 2 GiB
+    → oom_kill). The numbers were consistent after all; the limit is 2 GiB and it is real.**
+  - **AXIOMS PROBE (run alone, nothing else resident): `AXIOMS_EXIT:1` — `unknown module prefix
+    'OMAReductions'` / `No directory 'OMAReductions' or file 'OMAReductions.olean' in the search path`.
+    NOT EXIT:124 — the probe fails on a MISSING BUILD ARTIFACT, not OOM: the `OMAReductions` olean was never
+    built in this checkout (the build tree was wiped post-restart). The firing-51 exit-0 builds ran while the
+    tree was still warm.**
+  - **THE BUILD THAT PRODUCES THE OLEAN IS OOM-KILLED (receipt: background rail pbo4uj61): `lake build
+    OMAReductions.R_Erdos126_erdos_126_variants_isLittleO_R1_H2_R1` → `BUILD_EXIT:137` — `error: Lean exited
+    with code 137` while compiling `FormalConjecturesForMathlib.Analysis.Asymptotics.Basic` at **8731/8752**
+    (the whole FormalConjecturesForMathlib library chain, 165 s on that file). Rebuilding the module means
+    rebuilding 8752 files in a 2 GiB envelope — it OOM-kills. The id is ENVELOPE-BLOCKED, exactly as the steer
+    anticipated.**
+  - **Erdos126.erdos_126.variants.isLittleO.R1.H2.R1.H2 CLOSED as envelope-blocked — never re-take it** (added
+    to KNOWN-DEAD below). The proof file (2490 B, 0 sorry) stays parked on the branch; it files the moment the
+    envelope grows.
+  - **THE RESIZE RETRY IS DROPPED from the next-firing plan entirely (per the steer — it is admin-blocked and
+    will not fix itself: firing 52's receipt `ok:false, executed:false`, HTTP 403, and it is already filed as
+    a ticket). Next firing: fresh ids only — `next --kind known`, screen on the desk's flags, never warmup.**
+
 ## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 52/200)
 
 - **FIRING 52 (08:37Z-08:4xZ) OUTCOME — no send; the OOM fix did NOT execute (socket-proxy 403); deal loop exhausted (6 dead deals):**
@@ -16,10 +45,8 @@
     — released other), Erdos32.erdos_32.R1.H1 (parent is the OPEN Erdos Problem 32, $5000 bounty — released
     too_hard), arxiv-2309.16252 (KNOWN-DEAD — released too_hard). **The known band is stale-saturated at every
     level (3/5/8/12 all cycle the same dead ids); the step pool's parents are open conjectures.**
-  - **NEXT FIRING: re-run `infra_action {kind: dev_container_resize}` FIRST (the admin may have granted the
-    socket-proxy section). If it executes and the envelope grows: re-take Erdos126...R1.H2.R1.H2 — the proof
-    is already written and directly compiles clean; one `check` then `submit` -> `send`. If the resize still
-    refuses (403), the desk's known pool is the blocker — quote the deal-loop exhaustion and stop.**
+  - **NEXT FIRING (SUPERSEDED by firing 53 — the resize retry is DROPPED, the id is CLOSED as
+    envelope-blocked): fresh ids only — `next --kind known`, screen on the desk's flags, never warmup.**
 ## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 51/200)
 
 - **FIRING 51 (05:53Z-07:33Z) OUTCOME — no send; check-harness FAULT (post-restart), proof written + directly compiled clean:**
@@ -236,6 +263,11 @@
 - **KNOWN-DEAD, never compile again**: mo-103196 (@harryxo #119377 since 2026-11-29), mo-100844
   (@zarnab222-dev #154186 since 2026-11-30), mo-440614/mo-442523 (proofs on main), mo-139299 (@huddster2000
   #115962), mo-158836 (@Robertboy18 #157650), mo-164983 (@faddat #155852).
+- **KNOWN-DEAD, envelope-blocked (never re-take; files the moment the envelope grows)**:
+  Erdos126.erdos_126.variants.isLittleO.R1.H2.R1.H2 — CLOSED firing 53 (2026-12-10): the axioms probe fails
+  on a MISSING OLEAN (AXIOMS_EXIT:1, `unknown module prefix 'OMAReductions'`) and the build that produces it
+  OOM-kills (BUILD_EXIT:137 at 8731/8752 of the FormalConjecturesForMathlib chain) in the 2 GiB envelope.
+  Proof file (2490 B, 0 sorry) is parked at mo-wt/proofs/.
 - **NEXT FIRING**: (1) pick a clean id from the 8 free (prefer the smallest in sized.tsv); write in the
   SUBMISSION SHAPE from the start; direct compile (2-cycle cap) -> check -> submit -> send; (2) quote the
   send line verbatim as the deliverable; (3) if DRAW, release and take the next id — budget 2 draws/firing;
