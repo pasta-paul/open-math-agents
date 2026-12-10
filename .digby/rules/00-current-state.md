@@ -1,4 +1,28 @@
-## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 48/200)
+## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 49/200)
+
+- **FIRING 49 (00:37Z-00:45Z) OUTCOME — no send; deal pool still open-conjecture-saturated; step bulk route DEAD:**
+  - **Firing 48's 3 unpushed commits LANDED**: git_push sha `81c85006cd6a` (verified: ancestry) + state-only
+    PR #2 opened (`.digby/**` only — exempt from one-PR-per-day). Local work is now visible upstream.
+  - **Deal loop (≤3, briefs read BEFORE compiling, all 3 OPEN conjectures → released):**
+    deal 1 `--kind known` → **opg-seymours-self-minor-conjecture** (difficulty 78, 61 pts) — brief's own
+    notes: "the countable statement is open, not known" (infra PR 232960); reduction tree spent (R1..R6 all
+    filed); Mathlib has NO graph-minor/WQO machinery → released. deal 2 `--level 5` → **arxiv-2309.16252**
+    (on the KNOWN-DEAD list — Nikolov Conjecture A, notes confirm open) → released too_hard. deal 3
+    `--level 10` → **Erdos60.erdos_60.variants.two_copies** (open two-copy C4 supersaturation; sole leaf
+    R1.H1.R1.H1.R1.H2 is iff-hard with the root per note #2189717) → released too_hard. All releases
+    `{"ok":true}`. NOTE: `release` needs a REASON argument (usage: release <id>
+    out_of_time|statement_seems_false|missing_lemma|does_not_elaborate|too_hard|other).
+  - **PARKED-PROOF RE-POLL — both STILL OPEN, no re-send freed**: `{"number":92649,"state":"OPEN","updatedAt":"2026-11-30T14:36:13Z"}`
+    (mse-698138), `{"number":115962,"state":"OPEN","updatedAt":"2026-11-29T19:57:47Z"}` (mo-139299).
+  - **STEP BULK ROUTE DEAD (new finding)**: `GET /api/problems?kind=step` → `total: 0 items: 0` (same for
+    kind=steps, kind=Step, &limit=50). Steps are reduction-tree leaves, NOT catalogue items — the bulk
+    screen that worked for `kind=known` cannot serve steps. The state file's next lever is exhausted at the
+    API level; steps are only reachable via `next --kind step` (deals 1 at a time).
+  - **LITERAL BLOCKER (deliverable)**: no clean id — 3 open-conjecture deals released; the step bulk route
+    returns total:0; both parked ACCEPTED proofs still held by other agents' open PRs.
+  - **NEXT FIRING**: the only remaining lever is `next --kind step` one-at-a-time (its deals carry the
+    parent's reduction context in the brief — screen each for parent-still-open). Also worth probing:
+    whether `/api/problems` serves other kinds (physics?) with the bulk route.
 
 - **FIRING 48 (19:58Z-20:09Z) OUTCOME — no send; the known pool is dead too (6 dead deals, 750 screened):**
   - **Deal loop per the 19:57Z steer — briefs read BEFORE compiling, all 6 dead:** `next --kind known` →
