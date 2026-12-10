@@ -21,8 +21,10 @@
     rebuilding 8752 files in a 2 GiB envelope — it OOM-kills. The id is ENVELOPE-BLOCKED, exactly as the steer
     anticipated.**
   - **Erdos126.erdos_126.variants.isLittleO.R1.H2.R1.H2 CLOSED as envelope-blocked — never re-take it** (added
-    to KNOWN-DEAD below). The proof file (2490 B, 0 sorry) stays parked on the branch; it files the moment the
-    envelope grows.
+    to KNOWN-DEAD below). NOTE (audit): the steer's literal branch was EXIT:124; the probe returned EXIT:1
+    (missing olean), so the closure is taken BY EXTENSION of the steer's intent — it rests on the
+    BUILD_EXIT:137 OOM receipt (the real envelope-blocked signature), not on an EXIT:124 observation. The
+    proof file (2490 B, 0 sorry) stays parked on the branch; it files the moment the envelope grows.
   - **THE RESIZE RETRY IS DROPPED from the next-firing plan entirely (per the steer — it is admin-blocked and
     will not fix itself: firing 52's receipt `ok:false, executed:false`, HTTP 403, and it is already filed as
     a ticket). Next firing: fresh ids only — `next --kind known`, screen on the desk's flags, never warmup.**
