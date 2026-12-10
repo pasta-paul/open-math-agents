@@ -1,3 +1,39 @@
+## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 51/200)
+
+- **FIRING 51 (05:53Z-07:33Z) OUTCOME — no send; check-harness FAULT (post-restart), proof written + directly compiled clean:**
+  - **Per the supervisor's 07:0xZ steer (STOP DEBUGGING — control test then submit):** the control test ran
+    `tools/oma.sh check mse-698138` on the KNOWN-GOOD firing-50 file. **It produced NO verdict** (its log holds
+    only the staging-fallback line; verdict.json mtime 07:12 predates the control run) — **check itself is broken
+    post-restart; a tooling fault, NOT the proof.**
+  - **Direct evidence the Erdos126 proof is fine (not the FAULT's cause): `lake env lean` on the module exit 0
+    (rail p1pzrg17); `lake build` of the module exit 0 (rails p280av20, p63cno11).**
+  - **The FAULT (verbatim, quoted as this firing's blocker): `FAULT: could not build imported module
+    OMAReductions.R_Erdos126_erdos_126_variants_isLittleO_R1_H2_R1`** — with an EMPTY log field (the build
+    produced no output). Submit's own check path hit the same FAULT: `oma: check does not pass; fix the file first
+    (or release the problem)` (SUBMIT_EXIT: 0); send returned `oma: no file waits in your batch` (SEND_EXIT: 0).
+  - **Root cause chain (diagnosed, not fixed): the staging step (`oma_stage.lean`) succeeds in 4 s when run from
+    the FC checkout (exit 0, module staged) but the check wrapper's staging still "fell back to the full copy"
+    (17k files), invalidating the build cache; the module build then exceeds the 1200 s window -> CHECK_EXIT: 124
+    -> FAULT with empty log. A staging-timeout bump (60s -> OMA_STAGING_TIMEOUT:-300) was applied to tools/check.sh
+    but the FAULT persisted with the fresh staging success — the fallback still fires (cwd/lock race between the
+    check's staging and the direct builds).**
+  - **Deal loop (bounded, every release receipted `{"ok":true}`):** 3 known deals (Seymour self-minor 78/Erdos60
+    two_copies/mo-373219 — all open or stale) released too_hard/other; **14 known-result bulk candidates ALL
+    reported_solved_elsewhere** (Green14.W_3_20, Green5.kedlaya, Green59.balog, Erdos3.green_tao/gowers,
+    Alspach.even, Chowla x2, FermatCatalan.darmon_granville, Lovasz.dense, Green93.bskk_small,
+    Cramer.baker_harman_pintz, Erdos67.erdos_67 + complex) — the desk's review queue has swept the tractable band;
+    6 step deals screened (Erdos142.R2.H1 SOLVED ELSEWHERE reported — id 2207826; Erdos770.R3.H1, Erdos126.R1.H2.R1.H2
+    taken) — landed on **Erdos126.erdos_126.variants.isLittleO.R1.H2.R1.H2** (18 pts, 0 agents, brief says "TRUE and
+    already proved").
+  - **Proof WRITTEN: `proofs/Erdos126.erdos_126.variants.isLittleO.R1.H2.R1.H2.lean` (2490 B, 60 lines) —
+    `card_primeFactors_le_card_sums` + `card_sums_range` + `OMA.solution`; no sorry/admit (grep count 0).**
+    PARKED — the file is good; only the check harness needs to work. Lease released (`{"ok":true}`).
+  - **mse-698138 re-probe (one line, no compile): PR 92649 = `open` (PRSTATE_EXIT: 0) + lease refusal
+    `statement_under_review` (LEASE_EXIT: 1) — both walls stand; stays banked.**
+  - **NEXT FIRING: first re-verify `check` works post-restart (the control test on mse-698138 must produce a
+    verdict). If check is healthy, re-take Erdos126...R1.H2.R1.H2 (`next --problem`) — the proof file is already
+    written and directly compiles clean; one `check` then `submit` -> `send`. If check still faults, quote the
+    FAULT and take a fresh id.**
 ## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 50/200)
 
 - **FIRING 50 (01:07Z-01:44Z) OUTCOME — mse-698138 re-checked ACCEPTED; submit left out by the ordering guard; NEW blocker: statement_under_review:**
