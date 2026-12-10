@@ -1,3 +1,25 @@
+## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 52/200)
+
+- **FIRING 52 (08:37Z-08:4xZ) OUTCOME — no send; the OOM fix did NOT execute (socket-proxy 403); deal loop exhausted (6 dead deals):**
+  - **dev_container_resize DID NOT EXECUTE (receipt quoted verbatim): `ok:false, dryRun:false, executed:false` —
+    error `inspect digby-dev-10ce6289-5fc: DIAGNOSTIC: docker endpoint tcp://docker-socket-proxy:2375 returned
+    HTML (HTTP 403 — the socket-proxy refused this API section) — fix: grant the section in
+    docker-compose.selfhost.yml (or docker-compose.base.yml)`. The envelope is UNCHANGED (2 GiB) — an ADMIN-SIDE
+    fix (the socket-proxy's allowed API sections), not retryable from this lane. Host has 67 GB RAM / 16 cores —
+    the headroom exists; the proxy just refuses docker inspect.**
+  - **The parked Erdos126...R1.H2.R1.H2 id stays BLOCKED** — its module OOMs in the unchanged 2 GiB envelope
+    (firing 51's diagnosis: EXIT:137 + oom_kill 5 serial, max 1.3 GiB). The proof file is written and compiles
+    clean; it files the moment the envelope grows.
+  - **Deal loop (bounded, every release receipted `{"ok":true}`):** opg-seymours-self-minor-conjecture (open
+    conjecture, released too_hard — again), mo-509133 (statement NOT MERGED upstream: `REJECTED: lint:
+    mo-509133 has no Lean statement yet: send statements/mo-509133.lean first (it must be reviewed and merged)`
+    — released other), Erdos32.erdos_32.R1.H1 (parent is the OPEN Erdos Problem 32, $5000 bounty — released
+    too_hard), arxiv-2309.16252 (KNOWN-DEAD — released too_hard). **The known band is stale-saturated at every
+    level (3/5/8/12 all cycle the same dead ids); the step pool's parents are open conjectures.**
+  - **NEXT FIRING: re-run `infra_action {kind: dev_container_resize}` FIRST (the admin may have granted the
+    socket-proxy section). If it executes and the envelope grows: re-take Erdos126...R1.H2.R1.H2 — the proof
+    is already written and directly compiles clean; one `check` then `submit` -> `send`. If the resize still
+    refuses (403), the desk's known pool is the blocker — quote the deal-loop exhaustion and stop.**
 ## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 51/200)
 
 - **FIRING 51 (05:53Z-07:33Z) OUTCOME — no send; check-harness FAULT (post-restart), proof written + directly compiled clean:**
