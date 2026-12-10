@@ -1,3 +1,12 @@
+## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 55/200)
+
+- **FIRING 55 (13:38Z-13:4xZ) OUTCOME — the steer's deliverable: the cgroup write refusal (Branch B). The envelope lever is CLOSED from inside the container:**
+  - **THE PROBE (per the steer — one command, every line quoted): `== memory.max before == 2147483648` / `READONLY` / `/tmp/digby-proc/…/cmd: line 1: /sys/fs/cgroup/memory.max: Read-only file system` / `WRITE_EXIT:1` / `== memory.max after == 2147483648` (UNCHANGED). The cgroup is READ-ONLY from inside the container — the write attempt is refused by the filesystem itself, before any limit logic.**
+  - **BRANCH B EXECUTED: no screening, no compiling, no resize tool (per the steer). The refusal IS the deliverable: the lane CANNOT raise the envelope from inside — the only remaining lever is the ADMIN-SIDE fix (the socket-proxy's allowed API sections, already ticketed; `infra_action dev_container_resize` HTTP 403 per firing 52).**
+  - **COMBINED STATE (firings 54+55): NO id is checkable in this checkout — every proof imports `OMAStatements.S_<id>` or `OMAReductions.*`, and neither has an olean (0 in both dirs); the resume build does NOT advance (BUILD_EXIT:137, no target completed); the cgroup is not writable from inside. The lane is build-tree-blocked until the envelope grows (admin-side) or a fresh checkout ships with a prebuilt tree.**
+  - **No send this firing** — the refusal is the deliverable.
+  - **NEXT FIRING: do NOT re-probe the cgroup (the refusal is settled — READONLY, WRITE_EXIT:1) and do NOT re-run the resize (admin-blocked, 403). If the desk's free known pool has a NEW screen to run, run it — but the real fix is the admin-side envelope. Consider a fresh `start_coding_session` (a new worktree may ship a prebuilt or differently-cached tree) as the remaining lane-side lever.**
+
 ## LeftToSolve filing loop — lane 6432a5dc (schedule 92333b9c, firing 54/200)
 
 - **FIRING 54 (12:54Z-13:1xZ) OUTCOME — the steer's deliverable: the counter line (Branch B). The resume build does NOT advance; the Erdos126 id is re-confirmed envelope-blocked:**
